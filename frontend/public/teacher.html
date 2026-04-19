@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>教师评测配置中心</title>
+    <link href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --system-accent-color: #0f7ae5;
+            --system-accent-light1: #2a8cff;
+            --system-accent-light2: #5aa8ff;
+            --system-accent-light3: #91c0ff;
+            --system-accent-dark1: #0b63bb;
+            --system-accent-dark2: #094b8c;
+            --system-accent-dark3: #073863;
+            --sidebar-tint-top: #f7f8fe;
+            --sidebar-tint-bottom: #f4ebff;
+            --neutral-fill-rest: rgba(255, 255, 255, 0.82);
+            --neutral-fill-hover: rgba(255, 255, 255, 0.94);
+            --neutral-stroke-rest: rgba(15, 23, 42, 0.08);
+            --neutral-stroke-hover: rgba(15, 23, 42, 0.08);
+            --text-primary: rgba(17, 24, 39, 0.96);
+            --text-secondary: rgba(71, 85, 105, 0.82);
+            --text-tertiary: rgba(100, 116, 139, 0.72);
+            --text-on-accent: #ffffff;
+            --background-alt: rgba(255, 255, 255, 0.76);
+            --background-card: #ffffff;
+            --shadow-2: 0 1px 2px rgba(15, 23, 42, 0.04);
+            --shadow-4: 0 6px 18px rgba(15, 23, 42, 0.06);
+            --shadow-8: 0 14px 34px rgba(15, 23, 42, 0.08);
+            --shadow-16: 0 22px 54px rgba(15, 23, 42, 0.1);
+            --corner-radius-small: 8px;
+            --corner-radius-medium: 14px;
+            --corner-radius-large: 20px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+            background:
+                radial-gradient(circle at top left, rgba(157, 191, 255, 0.28), transparent 26%),
+                radial-gradient(circle at bottom left, rgba(229, 214, 255, 0.32), transparent 30%),
+                linear-gradient(180deg, #f8f9fd 0%, #fcfcfe 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 48px;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            background: rgba(255, 255, 255, 0.84);
+            border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+        }
+
+        .navbar-brand {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+            text-decoration: none;
+            letter-spacing: -0.01em;
+        }
+
+        .navbar-user {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .toolbar-link {
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            padding: 7px 10px;
+            border-radius: 10px;
+            font: inherit;
+            font-size: 12px;
+            cursor: pointer;
+            transition: background .18s ease, color .18s ease, transform .18s ease;
+        }
+
+        .toolbar-link:hover {
+            background: rgba(255, 255, 255, 0.86);
+            color: var(--text-primary);
+            transform: translateY(-1px);
+        }
+
+        .user-avatar {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #8fc0ff, #3b95ef);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(15, 122, 229, 0.16);
+        }
+
+        .main-container {
+            display: flex;
+            height: 100vh;
+            padding-top: 48px;
+        }
+
+        .sidebar {
+            width: 280px;
+            padding: 20px 14px;
+            background: linear-gradient(180deg, var(--sidebar-tint-top) 0%, var(--sidebar-tint-bottom) 100%);
+            border-right: 1px solid rgba(15, 23, 42, 0.05);
+            overflow-y: auto;
+        }
+
+        .sidebar::-webkit-scrollbar,
+        .content-area::-webkit-scrollbar,
+        textarea::-webkit-scrollbar {
+            width: 10px;
+            height: 10px;
+        }
+
+        .sidebar::-webkit-scrollbar-thumb,
+        .content-area::-webkit-scrollbar-thumb,
+        textarea::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.28);
+            border-radius: 999px;
+            border: 2px solid transparent;
+            background-clip: padding-box;
+        }
+
+        .sidebar::-webkit-scrollbar-thumb:hover,
+        .content-area::-webkit-scrollbar-thumb:hover,
+        textarea::-webkit-scrollbar-thumb:hover {
+            background: rgba(148, 163, 184, 0.42);
+            background-clip: padding-box;
+        }
+
+        .sidebar::-webkit-scrollbar-track,
+        .content-area::-webkit-scrollbar-track,
+        textarea::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .nav-section {
+            margin-bottom: 24px;
+            padding-bottom: 18px;
+            border-bottom: 1px solid rgba(15, 23, 42, 0.05);
+        }
+
+        .nav-section:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .nav-title {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 10px;
+            padding: 0 16px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 10px 14px;
+            margin-bottom: 2px;
+            border-radius: var(--corner-radius-medium);
+            color: var(--text-primary);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.2s cubic-bezier(0.1, 0.9, 0.2, 1);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-item:hover {
+            background: rgba(255, 255, 255, 0.64);
+            transform: none;
+        }
+
+        .nav-item.active {
+            background: rgba(255, 255, 255, 0.72);
+            color: var(--system-accent-dark1);
+            font-weight: 500;
+            box-shadow: inset 0 0 0 1px rgba(15, 122, 229, 0.08);
+        }
+
+        .nav-item.active::before {
+            content: '';
+            position: absolute;
+            left: 8px;
+            top: 8px;
+            bottom: 8px;
+            width: 3px;
+            border-radius: 999px;
+            background: linear-gradient(180deg, #53a6ff, #0f7ae5);
+        }
+
+        .nav-icon {
+            width: 16px;
+            height: 16px;
+            margin-right: 12px;
+            opacity: 0.8;
+        }
+
+        .content-area {
+            flex: 1;
+            padding: 28px 32px;
+            overflow-y: auto;
+            background: #ffffff;
+            border-top-left-radius: 24px;
+            box-shadow: inset 1px 0 0 rgba(15, 23, 42, 0.03);
+        }
+
+        .content-header {
+            margin-bottom: 18px;
+        }
+
+        .content-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+            letter-spacing: -0.02em;
+        }
+
+        .content-subtitle {
+            font-size: 13px;
+            color: var(--text-secondary);
+            font-weight: 400;
+        }
+
+        .fluent-card {
+            background: var(--background-card);
+            border: 1px solid rgba(15, 23, 42, 0.06);
+            border-radius: var(--corner-radius-large);
+            padding: 20px 22px;
+            margin-bottom: 14px;
+            box-shadow: var(--shadow-2);
+            transition: all 0.3s cubic-bezier(0.1, 0.9, 0.2, 1);
+        }
+
+        .fluent-card:hover {
+            box-shadow: var(--shadow-4);
+            transform: translateY(-1px);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .card-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .card-content {
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .hero-note {
+            padding: 14px 16px;
+            border-radius: var(--corner-radius-large);
+            background: #f8fbff;
+            border: 1px solid rgba(15, 23, 42, 0.05);
+            color: var(--text-secondary);
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .hero-note strong {
+            display: block;
+            margin-bottom: 6px;
+            color: var(--system-accent-dark1);
+            font-size: 13px;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        .config-card {
+            cursor: pointer;
+            margin-bottom: 10px;
+            transition: box-shadow .18s ease, border-color .18s ease, background .18s ease, transform .18s ease;
+        }
+
+        .config-card:hover {
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-4);
+        }
+
+        .config-card.active {
+            border: 1px solid rgba(15, 122, 229, 0.18);
+            box-shadow: var(--shadow-4);
+            background: linear-gradient(180deg, #ffffff 0%, #fbfdff 100%);
+        }
+
+        .config-meta {
+            font-size: 12px;
+            color: var(--text-secondary);
+            line-height: 1.75;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 5px 10px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 600;
+            background: #f5f9ff;
+            border: 1px solid rgba(15, 122, 229, 0.14);
+            color: var(--system-accent-dark1);
+            white-space: nowrap;
+        }
+
+        .status-badge.complete {
+            background: rgba(16, 124, 16, 0.12);
+            border-color: rgba(16, 124, 16, 0.18);
+            color: #0f6f0f;
+        }
+
+        .status-badge.warn {
+            background: rgba(209, 52, 56, 0.12);
+            border-color: rgba(209, 52, 56, 0.18);
+            color: #b4232a;
+        }
+
+        .fluent-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 14px;
+            border: none;
+            border-radius: var(--corner-radius-medium);
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.1, 0.9, 0.2, 1);
+            text-decoration: none;
+            min-height: 36px;
+        }
+
+        .fluent-button-primary {
+            background: linear-gradient(135deg, #7eb7ff, #2d88e6);
+            color: var(--text-on-accent);
+        }
+
+        .fluent-button-primary:hover {
+            background: linear-gradient(135deg, #72b0ff, #237dd7);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-4);
+        }
+
+        .fluent-button-secondary {
+            background: #fbfcfe;
+            color: var(--text-primary);
+            border: 1px solid var(--neutral-stroke-rest);
+        }
+
+        .fluent-button-secondary:hover {
+            background: #ffffff;
+            border-color: var(--neutral-stroke-hover);
+        }
+
+        .fluent-input {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1px solid var(--neutral-stroke-rest);
+            border-radius: var(--corner-radius-medium);
+            background: #fbfcfe;
+            font-size: 13px;
+            color: var(--text-primary);
+            transition: all 0.2s ease;
+            font-family: inherit;
+        }
+
+        .fluent-input:focus {
+            outline: none;
+            border-color: var(--system-accent-color);
+            background: #ffffff;
+            box-shadow: 0 0 0 2px rgba(15, 122, 229, 0.12);
+        }
+
+        textarea.fluent-input {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .field {
+            margin-bottom: 14px;
+        }
+
+        .field label {
+            display: block;
+            margin-bottom: 7px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .field small {
+            display: block;
+            margin-top: 8px;
+            font-size: 12px;
+            color: var(--text-tertiary);
+            line-height: 1.6;
+        }
+
+        .row-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        .auth-wrap {
+            position: fixed;
+            inset: 48px 0 0 0;
+            background: rgba(248, 250, 255, 0.62);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1200;
+        }
+
+        .auth-wrap.open {
+            display: flex;
+        }
+
+        .auth-card {
+            width: min(560px, calc(100% - 32px));
+            border-radius: 22px;
+        }
+
+        .status-message {
+            display: none;
+            margin-bottom: 16px;
+            padding: 10px 12px;
+            border-radius: var(--corner-radius-medium);
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .status-message.show {
+            display: block;
+        }
+
+        .status-message.info {
+            background: #f4f9ff;
+            border: 1px solid rgba(15, 122, 229, 0.1);
+            color: var(--system-accent-dark1);
+        }
+
+        .status-message.error {
+            background: #fff6f7;
+            border: 1px solid rgba(209, 52, 56, 0.12);
+            color: #b4232a;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: var(--text-secondary);
+            padding: 34px 18px;
+            border: 1px dashed rgba(148, 163, 184, 0.22);
+            border-radius: 18px;
+            background: linear-gradient(180deg, #fcfdff 0%, #f9fbff 100%);
+            font-size: 13px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @media (max-width: 1100px) {
+            .main-container {
+                flex-direction: column;
+                height: auto;
+                min-height: 100vh;
+            }
+
+            .sidebar {
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+            }
+
+            .row-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-brand">教师评测配置中心</div>
+        <div class="navbar-user">
+            <span id="teacherIdentityBadge" style="font-size: 12px; color: var(--text-secondary);">教师：未登录</span>
+            <button class="toolbar-link" type="button" id="teacherBackBtn">返回学生页</button>
+            <button class="toolbar-link" type="button" id="teacherLogoutBtn">退出教师账号</button>
+            <div class="user-avatar">教</div>
+        </div>
+    </nav>
+
+    <div class="auth-wrap open" id="teacherAuthWrap">
+        <div class="fluent-card auth-card">
+            <div class="content-header" style="margin-bottom: 20px;">
+                <h1 class="content-title" style="font-size: 24px; font-weight: 400;">教师登录</h1>
+                <p class="content-subtitle">登录后即可管理每道作业的评分标准、参考答案与维度化评测规则。默认账号为 `teacher`，密码为 `123`。</p>
+            </div>
+            <div class="status-message error" id="teacherAuthError"></div>
+            <form id="teacherLoginForm">
+                <div class="field">
+                    <label for="teacherUsername">教师账号</label>
+                    <input id="teacherUsername" class="fluent-input" type="text" autocomplete="username" value="teacher">
+                </div>
+                <div class="field">
+                    <label for="teacherPassword">密码</label>
+                    <input id="teacherPassword" class="fluent-input" type="password" autocomplete="current-password" value="123">
+                </div>
+                <div style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 24px;">
+                    <button class="fluent-button fluent-button-secondary" type="button" id="teacherBackBtnSecondary">返回学生页</button>
+                    <button class="fluent-button fluent-button-primary" type="submit">登录并进入教师页</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="main-container hidden" id="teacherApp">
+        <aside class="sidebar">
+            <div class="nav-section">
+                <div class="nav-title">教师工作区</div>
+                <div class="nav-item active">
+                    <svg class="nav-icon" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z"/>
+                    </svg>
+                    评测配置
+                </div>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-title">说明</div>
+                <div class="hero-note">
+                    <strong>教师设置页</strong>
+                    这里直接决定系统如何评阅作业。你可以配置通过分数线、参考答案、评分依据，以及 AI 复核在总评分中的参与方式。
+                </div>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-title">作业列表</div>
+                <div id="teacherConfigList">
+                    <div class="fluent-card" style="margin-bottom: 0;">
+                        <div class="card-content" style="text-align:center; padding: 20px 0;">正在加载教师配置...</div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <main class="content-area">
+            <div class="content-header">
+                <h1 class="content-title">教师评测配置</h1>
+                <p class="content-subtitle">让“怎么评分”变成可见、可改、可追溯的教学规则。</p>
+            </div>
+
+            <div class="fluent-card">
+                <div class="card-content">
+                    <div class="hero-note">
+                        <strong>当前编辑</strong>
+                        左侧选择一道作业，右侧直接修改评分通过线、参考答案、评分依据和维度 JSON。保存后，学生提交该作业时会立即使用新的规则进行评测。
+                    </div>
+                </div>
+            </div>
+
+            <div class="status-message info" id="teacherSaveStatus"></div>
+
+            <div class="fluent-card">
+                <div class="card-header">
+                    <h3 class="card-title">基础设置</h3>
+                    <span class="status-badge" id="selectedAssignmentBadge">等待选择作业</span>
+                </div>
+                <div class="card-content">
+                    <div class="field">
+                        <label for="assignmentTitle">作业标题</label>
+                        <input id="assignmentTitle" class="fluent-input" type="text" readonly>
+                    </div>
+                    <div class="row-2">
+                        <div class="field">
+                            <label for="passThreshold">通过分数线</label>
+                            <input id="passThreshold" class="fluent-input" type="number" min="0" max="200">
+                        </div>
+                        <div class="field">
+                            <label for="llmWeight">AI 复核权重</label>
+                            <input id="llmWeight" class="fluent-input" type="number" min="0" max="0.6" step="0.05">
+                        </div>
+                    </div>
+                    <div class="field" style="margin-bottom: 0;">
+                        <label for="llmEnabled">AI 复核开关</label>
+                        <label style="display:flex; align-items:center; gap:10px; font-size:14px; color:var(--text-secondary);">
+                            <input id="llmEnabled" type="checkbox">
+                            启用 AI 复核评分
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="fluent-card">
+                <div class="card-header">
+                    <h3 class="card-title">评分标准</h3>
+                </div>
+                <div class="card-content">
+                    <div class="field">
+                        <label for="gradingStandard">总体评分标准</label>
+                        <textarea id="gradingStandard" class="fluent-input" placeholder="例如：允许等价实现，优先看函数正确性，再看结构完整度与代码表达。"></textarea>
+                    </div>
+                    <div class="field" style="margin-bottom: 0;">
+                        <label for="gradingBasis">评分依据</label>
+                        <textarea id="gradingBasis" class="fluent-input" placeholder="每行一条评分依据，例如：&#10;必须优先依据函数测试与客观证据评分&#10;参考答案仅作思路参考，不要求学生完全一致"></textarea>
+                        <small>每行一条，用来约束系统在评阅时的判断原则。</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="fluent-card">
+                <div class="card-header">
+                    <h3 class="card-title">参考答案</h3>
+                </div>
+                <div class="card-content">
+                    <div class="field" style="margin-bottom: 0;">
+                        <label for="referenceAnswer">示例实现</label>
+                        <textarea id="referenceAnswer" class="fluent-input" style="min-height: 220px; font-family: 'Consolas', monospace; font-size: 13px;" placeholder="在这里填写参考答案或示例代码。"></textarea>
+                        <small>参考答案只作为对照材料，不要求学生写法完全一致。</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="fluent-card">
+                <div class="card-header">
+                    <h3 class="card-title">评分维度 JSON</h3>
+                    <div style="display:flex; gap:10px;">
+                        <button class="fluent-button fluent-button-secondary" type="button" id="formatDimensionsBtn">格式化 JSON</button>
+                        <button class="fluent-button fluent-button-primary" type="button" id="saveTeacherConfigBtn">保存配置</button>
+                    </div>
+                </div>
+                <div class="card-content">
+                    <div class="field" style="margin-bottom: 0;">
+                        <label for="dimensions">维度列表</label>
+                        <textarea id="dimensions" class="fluent-input" style="min-height: 260px; font-family: 'Consolas', monospace; font-size: 13px;" placeholder="[]"></textarea>
+                        <small>适合直接调整 key、name、max_score、criteria 和证据规则。</small>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const authWrap = document.getElementById("teacherAuthWrap");
+        const teacherApp = document.getElementById("teacherApp");
+        const teacherLoginForm = document.getElementById("teacherLoginForm");
+        const teacherUsername = document.getElementById("teacherUsername");
+        const teacherPassword = document.getElementById("teacherPassword");
+        const teacherAuthError = document.getElementById("teacherAuthError");
+        const teacherConfigList = document.getElementById("teacherConfigList");
+        const teacherIdentityBadge = document.getElementById("teacherIdentityBadge");
+        const teacherSaveStatus = document.getElementById("teacherSaveStatus");
+        const selectedAssignmentBadge = document.getElementById("selectedAssignmentBadge");
+        const assignmentTitle = document.getElementById("assignmentTitle");
+        const passThreshold = document.getElementById("passThreshold");
+        const llmWeight = document.getElementById("llmWeight");
+        const llmEnabled = document.getElementById("llmEnabled");
+        const gradingStandard = document.getElementById("gradingStandard");
+        const gradingBasis = document.getElementById("gradingBasis");
+        const referenceAnswer = document.getElementById("referenceAnswer");
+        const dimensions = document.getElementById("dimensions");
+        const formatDimensionsBtn = document.getElementById("formatDimensionsBtn");
+        const saveTeacherConfigBtn = document.getElementById("saveTeacherConfigBtn");
+        const teacherLogoutBtn = document.getElementById("teacherLogoutBtn");
+        const teacherBackBtn = document.getElementById("teacherBackBtn");
+        const teacherBackBtnSecondary = document.getElementById("teacherBackBtnSecondary");
+
+        let currentConfig = null;
+
+        function escapeHtml(value) {
+            return String(value ?? "")
+                .replaceAll("&", "&amp;")
+                .replaceAll("<", "&lt;")
+                .replaceAll(">", "&gt;")
+                .replaceAll('"', "&quot;")
+                .replaceAll("'", "&#39;");
+        }
+
+        function setStatus(target, message = "", type = "info") {
+            target.textContent = message;
+            target.className = `status-message ${type} ${message ? "show" : ""}`.trim();
+        }
+
+        function showTeacherAuth(message = "") {
+            authWrap.classList.add("open");
+            teacherApp.classList.add("hidden");
+            setStatus(teacherAuthError, message, "error");
+        }
+
+        function showTeacherApp(sessionData) {
+            authWrap.classList.remove("open");
+            teacherApp.classList.remove("hidden");
+            teacherIdentityBadge.textContent = `教师：${sessionData.display_name || sessionData.username}`;
+            setStatus(teacherAuthError, "");
+        }
+
+        async function restoreTeacherSession() {
+            try {
+                const res = await fetch("/api/auth/session");
+                const data = await res.json();
+                const sessionData = data?.session || {};
+                if (sessionData.authenticated && sessionData.role === "teacher") {
+                    showTeacherApp(sessionData);
+                    return true;
+                }
+            } catch (error) {
+                console.error("restoreTeacherSession failed", error);
+            }
+            showTeacherAuth();
+            return false;
+        }
+
+        function renderConfigList(configs) {
+            if (!configs || !configs.length) {
+                teacherConfigList.innerHTML = `
+                    <div class="fluent-card" style="margin-bottom:0;">
+                        <div class="card-content" style="text-align:center; padding: 20px 0;">暂无教师配置。</div>
+                    </div>`;
+                return;
+            }
+
+            teacherConfigList.innerHTML = configs.map((item) => `
+                <div class="fluent-card config-card" data-assignment-key="${escapeHtml(item.assignment_key)}" data-title="${escapeHtml(item.title)}">
+                    <div class="card-header" style="margin-bottom: 10px;">
+                        <h4 class="card-title">${escapeHtml(item.title)}</h4>
+                        <span class="status-badge">${escapeHtml(item.dimension_count)} 个维度</span>
+                    </div>
+                    <div class="card-content">
+                        <div class="config-meta">通过线：${escapeHtml(item.pass_threshold)}</div>
+                        <div class="config-meta">AI 复核：${item.llm_review_enabled ? "已启用" : "未启用"}</div>
+                        <div class="config-meta">最近更新：${escapeHtml(item.updated_at || "尚未保存过配置")}</div>
+                    </div>
+                </div>
+            `).join("");
+
+            teacherConfigList.querySelectorAll("[data-assignment-key]").forEach((card) => {
+                card.addEventListener("click", () => openConfig(card.dataset.assignmentKey, card.dataset.title));
+            });
+        }
+
+        function fillForm(title, config) {
+            currentConfig = { assignment_key: config.assignment_key, title };
+            assignmentTitle.value = title || "";
+            passThreshold.value = config.pass_threshold ?? 60;
+            llmWeight.value = config.llm_review_weight ?? 0;
+            llmEnabled.checked = Boolean(config.llm_review_enabled);
+            gradingStandard.value = config.grading_standard || "";
+            gradingBasis.value = (config.grading_basis || []).join("\n");
+            referenceAnswer.value = config.reference_answer || "";
+            dimensions.value = JSON.stringify(config.dimensions || [], null, 2);
+            selectedAssignmentBadge.textContent = title || "当前作业";
+        }
+
+        async function loadConfigs(preferredAssignmentKey = "") {
+            const res = await fetch("/api/teacher/evaluation-configs");
+            if (res.status === 401) {
+                showTeacherAuth("请先登录教师账号。");
+                return;
+            }
+            const data = await res.json();
+            if (!data?.success) return;
+            renderConfigList(data.configs || []);
+            const targetKey =
+                preferredAssignmentKey ||
+                new URLSearchParams(window.location.search).get("assignment_key") ||
+                data.configs?.[0]?.assignment_key ||
+                "";
+            if (targetKey) {
+                await openConfig(targetKey);
+            }
+        }
+
+        async function openConfig(assignmentKey, titleHint = "") {
+            const res = await fetch(`/api/teacher/evaluation-config?assignment_key=${encodeURIComponent(assignmentKey)}`);
+            if (res.status === 401) {
+                showTeacherAuth("请先登录教师账号。");
+                return;
+            }
+            const data = await res.json();
+            if (!data?.success) return;
+            fillForm(titleHint || data.title || assignmentKey, data.config || {});
+            teacherConfigList.querySelectorAll(".config-card").forEach((card) => {
+                card.classList.toggle("active", card.dataset.assignmentKey === assignmentKey);
+            });
+            setStatus(teacherSaveStatus, "");
+        }
+
+        function buildPayload() {
+            let parsedDimensions = [];
+            try {
+                parsedDimensions = JSON.parse(dimensions.value || "[]");
+            } catch (error) {
+                throw new Error("评分维度 JSON 格式不正确，请先修正后再保存。");
+            }
+
+            return {
+                assignment_key: currentConfig.assignment_key,
+                title: currentConfig.title,
+                config: {
+                    assignment_key: currentConfig.assignment_key,
+                    title: currentConfig.title,
+                    pass_threshold: Number(passThreshold.value || 60),
+                    llm_review_enabled: llmEnabled.checked,
+                    llm_review_weight: Number(llmWeight.value || 0),
+                    grading_standard: gradingStandard.value.trim(),
+                    grading_basis: gradingBasis.value.split("\n").map((item) => item.trim()).filter(Boolean),
+                    reference_answer: referenceAnswer.value,
+                    dimensions: parsedDimensions
+                }
+            };
+        }
+
+        async function saveConfig() {
+            if (!currentConfig?.assignment_key) return;
+            setStatus(teacherSaveStatus, "");
+            try {
+                const payload = buildPayload();
+                const res = await fetch("/api/teacher/evaluation-config", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (!data?.success) {
+                    throw new Error(data?.message || "保存配置失败。");
+                }
+                setStatus(teacherSaveStatus, "教师评测配置已保存。", "info");
+                await loadConfigs(currentConfig.assignment_key);
+            } catch (error) {
+                setStatus(teacherSaveStatus, error.message || "保存配置失败。", "error");
+            }
+        }
+
+        teacherLoginForm.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            setStatus(teacherAuthError, "");
+            try {
+                const res = await fetch("/api/auth/teacher/login", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        username: teacherUsername.value.trim(),
+                        password: teacherPassword.value
+                    })
+                });
+                const data = await res.json();
+                if (!data?.success) {
+                    throw new Error(data?.message || "教师登录失败。");
+                }
+                const restored = await restoreTeacherSession();
+                if (restored) {
+                    await loadConfigs();
+                }
+            } catch (error) {
+                setStatus(teacherAuthError, error.message || "教师登录失败。", "error");
+            }
+        });
+
+        formatDimensionsBtn.addEventListener("click", () => {
+            try {
+                dimensions.value = JSON.stringify(JSON.parse(dimensions.value || "[]"), null, 2);
+                setStatus(teacherSaveStatus, "评分维度 JSON 已自动格式化。", "info");
+            } catch (error) {
+                setStatus(teacherSaveStatus, "评分维度 JSON 格式不正确，请先修正后再格式化。", "error");
+            }
+        });
+
+        saveTeacherConfigBtn.addEventListener("click", saveConfig);
+
+        teacherLogoutBtn.addEventListener("click", async () => {
+            await fetch("/api/auth/logout", { method: "POST" });
+            teacherIdentityBadge.textContent = "教师：未登录";
+            showTeacherAuth("已退出教师账号。");
+        });
+
+        [teacherBackBtn, teacherBackBtnSecondary].forEach((button) => {
+            button.addEventListener("click", () => {
+                window.location.href = "/";
+            });
+        });
+
+        window.addEventListener("DOMContentLoaded", async () => {
+            const restored = await restoreTeacherSession();
+            if (restored) {
+                await loadConfigs();
+            }
+        });
+    </script>
+</body>
+</html>

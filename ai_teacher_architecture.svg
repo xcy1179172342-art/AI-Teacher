@@ -1,0 +1,168 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2200" height="2600" viewBox="0 0 2200 2600">
+  <defs>
+    <style>
+      .title { font: 700 42px 'Microsoft YaHei', 'PingFang SC', sans-serif; fill: #1f2937; }
+      .subtitle { font: 600 24px 'Microsoft YaHei', 'PingFang SC', sans-serif; fill: #374151; }
+      .label { font: 500 20px 'Microsoft YaHei', 'PingFang SC', sans-serif; fill: #111827; }
+      .small { font: 400 18px 'Microsoft YaHei', 'PingFang SC', sans-serif; fill: #374151; }
+      .box-blue { fill: #dbeafe; stroke: #2563eb; stroke-width: 3; rx: 18; ry: 18; }
+      .box-green { fill: #dcfce7; stroke: #16a34a; stroke-width: 3; rx: 18; ry: 18; }
+      .box-purple { fill: #ede9fe; stroke: #7c3aed; stroke-width: 3; rx: 18; ry: 18; }
+      .box-orange { fill: #ffedd5; stroke: #ea580c; stroke-width: 3; rx: 18; ry: 18; }
+      .box-gray { fill: #f3f4f6; stroke: #6b7280; stroke-width: 3; rx: 18; ry: 18; }
+      .arrow { stroke: #374151; stroke-width: 4; fill: none; marker-end: url(#arrowhead); }
+      .arrow-dash { stroke: #6b7280; stroke-width: 4; fill: none; stroke-dasharray: 12 10; marker-end: url(#arrowhead); }
+      .lane { fill: #fafafa; stroke: #d1d5db; stroke-width: 2; }
+      .note { fill: #fff7ed; stroke: #fb923c; stroke-width: 2; rx: 14; ry: 14; }
+    </style>
+    <marker id="arrowhead" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <polygon points="0 0, 12 6, 0 12" fill="#374151"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="2200" height="2600" fill="#ffffff"/>
+
+  <text x="90" y="80" class="title">AI Teacher 项目架构图</text>
+
+  <text x="90" y="145" class="subtitle">1. 模块关系图</text>
+
+  <rect x="120" y="200" width="330" height="120" class="box-blue"/>
+  <text x="165" y="250" class="label">frontend/public/index.html</text>
+  <text x="220" y="285" class="small">前端单页界面</text>
+
+  <rect x="720" y="200" width="300" height="120" class="box-green"/>
+  <text x="820" y="250" class="label">server.py</text>
+  <text x="790" y="285" class="small">Flask 后端入口</text>
+
+  <rect x="1320" y="120" width="340" height="120" class="box-purple"/>
+  <text x="1400" y="170" class="label">core/socratic_agent.py</text>
+  <text x="1400" y="205" class="small">AI 教学与代码分析入口</text>
+
+  <rect x="1320" y="300" width="340" height="120" class="box-purple"/>
+  <text x="1415" y="350" class="label">storage/data_store.py</text>
+  <text x="1432" y="385" class="small">SQLite 数据访问层</text>
+
+  <rect x="1770" y="80" width="300" height="110" class="box-orange"/>
+  <text x="1815" y="135" class="label">config/agent_config.py</text>
+  <text x="1850" y="168" class="small">Agent 配置</text>
+
+  <rect x="1770" y="220" width="300" height="110" class="box-orange"/>
+  <text x="1842" y="275" class="label">Ollama</text>
+  <text x="1802" y="308" class="small">本地模型接口 :11434</text>
+
+  <rect x="1770" y="360" width="300" height="110" class="box-green"/>
+  <text x="1860" y="415" class="label">ai_teacher.db</text>
+  <text x="1848" y="448" class="small">SQLite 数据库</text>
+
+  <rect x="1800" y="520" width="240" height="70" class="box-gray"/>
+  <text x="1870" y="565" class="small">students</text>
+  <rect x="1800" y="610" width="240" height="70" class="box-gray"/>
+  <text x="1855" y="655" class="small">assignments</text>
+  <rect x="1800" y="700" width="240" height="70" class="box-gray"/>
+  <text x="1828" y="745" class="small">learning_progress</text>
+  <rect x="1800" y="790" width="240" height="70" class="box-gray"/>
+  <text x="1840" y="835" class="small">code_analyses</text>
+
+  <rect x="1320" y="520" width="340" height="90" class="box-gray"/>
+  <text x="1385" y="570" class="label">analysis/code_analyzer.py</text>
+  <text x="1410" y="598" class="small">预留规则分析模块</text>
+
+  <rect x="1320" y="650" width="340" height="90" class="box-gray"/>
+  <text x="1370" y="700" class="label">dialogue/dialogue_manager.py</text>
+  <text x="1425" y="728" class="small">预留会话管理模块</text>
+
+  <rect x="1320" y="780" width="340" height="90" class="box-gray"/>
+  <text x="1350" y="830" class="label">file_management/file_manager.py</text>
+  <text x="1418" y="858" class="small">预留文件管理模块</text>
+
+  <path d="M450 260 L720 260" class="arrow"/>
+  <path d="M1020 240 L1320 180" class="arrow"/>
+  <path d="M1020 280 L1320 360" class="arrow"/>
+  <path d="M1660 180 L1770 135" class="arrow"/>
+  <path d="M1660 240 L1770 275" class="arrow"/>
+  <path d="M1660 360 L1770 415" class="arrow"/>
+  <path d="M1920 470 L1920 520" class="arrow"/>
+  <path d="M1920 590 L1920 610" class="arrow"/>
+  <path d="M1920 680 L1920 700" class="arrow"/>
+  <path d="M1920 770 L1920 790" class="arrow"/>
+  <path d="M1020 320 L1320 565" class="arrow-dash"/>
+  <path d="M1020 320 L1320 695" class="arrow-dash"/>
+  <path d="M1020 320 L1320 825" class="arrow-dash"/>
+
+  <rect x="120" y="930" width="1960" height="2" fill="#d1d5db"/>
+
+  <text x="90" y="1010" class="subtitle">2. 请求流转图</text>
+
+  <rect x="120" y="1060" width="220" height="1380" class="lane"/>
+  <rect x="420" y="1060" width="280" height="1380" class="lane"/>
+  <rect x="780" y="1060" width="280" height="1380" class="lane"/>
+  <rect x="1140" y="1060" width="280" height="1380" class="lane"/>
+  <rect x="1500" y="1060" width="240" height="1380" class="lane"/>
+  <rect x="1820" y="1060" width="220" height="1380" class="lane"/>
+
+  <text x="205" y="1110" class="label">用户</text>
+  <text x="520" y="1110" class="label">前端</text>
+  <text x="875" y="1110" class="label">Flask</text>
+  <text x="1198" y="1110" class="label">SocraticAgent</text>
+  <text x="1588" y="1110" class="label">DataStore</text>
+  <text x="1900" y="1110" class="label">SQLite</text>
+
+  <line x1="230" y1="1140" x2="230" y2="2400" stroke="#9ca3af" stroke-width="2" stroke-dasharray="8 8"/>
+  <line x1="560" y1="1140" x2="560" y2="2400" stroke="#9ca3af" stroke-width="2" stroke-dasharray="8 8"/>
+  <line x1="920" y1="1140" x2="920" y2="2400" stroke="#9ca3af" stroke-width="2" stroke-dasharray="8 8"/>
+  <line x1="1280" y1="1140" x2="1280" y2="2400" stroke="#9ca3af" stroke-width="2" stroke-dasharray="8 8"/>
+  <line x1="1620" y1="1140" x2="1620" y2="2400" stroke="#9ca3af" stroke-width="2" stroke-dasharray="8 8"/>
+  <line x1="1930" y1="1140" x2="1930" y2="2400" stroke="#9ca3af" stroke-width="2" stroke-dasharray="8 8"/>
+
+  <rect x="120" y="1160" width="1800" height="70" class="note"/>
+  <text x="150" y="1205" class="small">A. 页面加载与仪表盘：前端请求后端，后端确保 demo 数据存在，然后从数据库汇总统计返回。</text>
+
+  <path d="M230 1270 L560 1270" class="arrow"/>
+  <text x="295" y="1250" class="small">打开页面</text>
+  <path d="M560 1320 L920 1320" class="arrow"/>
+  <text x="625" y="1300" class="small">GET /</text>
+  <path d="M920 1370 L560 1370" class="arrow"/>
+  <text x="670" y="1350" class="small">返回 index.html</text>
+  <path d="M560 1430 L920 1430" class="arrow"/>
+  <text x="590" y="1410" class="small">GET /api/dashboard?student_id=xxx</text>
+  <path d="M920 1480 L1620 1480" class="arrow"/>
+  <text x="1120" y="1460" class="small">_ensure_demo_data(student_id)</text>
+  <path d="M1620 1530 L1930 1530" class="arrow"/>
+  <text x="1680" y="1510" class="small">查询/补齐学生、作业、进度</text>
+  <path d="M920 1590 L1620 1590" class="arrow"/>
+  <text x="1145" y="1570" class="small">get_student_statistics()</text>
+  <path d="M1620 1640 L1930 1640" class="arrow"/>
+  <text x="1718" y="1620" class="small">聚合统计</text>
+  <path d="M920 1700 L560 1700" class="arrow"/>
+  <text x="650" y="1680" class="small">dashboard JSON</text>
+
+  <rect x="120" y="1760" width="1800" height="70" class="note"/>
+  <text x="150" y="1805" class="small">B. 普通聊天：后端把消息交给 SocraticAgent，优先走本地 Ollama，然后把学习进度小幅增加。</text>
+
+  <path d="M230 1870 L560 1870" class="arrow"/>
+  <text x="302" y="1850" class="small">发送问题</text>
+  <path d="M560 1920 L920 1920" class="arrow"/>
+  <text x="600" y="1900" class="small">POST /api/chat {is_code:false}</text>
+  <path d="M920 1970 L1280 1970" class="arrow"/>
+  <text x="1000" y="1950" class="small">process_message(message)</text>
+  <path d="M920 2020 L1620 2020" class="arrow"/>
+  <text x="1170" y="2000" class="small">update_learning_progress(+2)</text>
+  <path d="M1620 2070 L1930 2070" class="arrow"/>
+  <text x="1725" y="2050" class="small">写入 progress</text>
+  <path d="M920 2120 L560 2120" class="arrow"/>
+  <text x="675" y="2100" class="small">返回老师回复</text>
+
+  <rect x="120" y="2180" width="1800" height="70" class="note"/>
+  <text x="150" y="2225" class="small">C. 代码分析与作业提交：代码分析会落库并增加学习进度，作业提交会更新作业状态并刷新仪表盘。</text>
+
+  <path d="M230 2290 L560 2290" class="arrow"/>
+  <text x="288" y="2270" class="small">提交代码</text>
+  <path d="M560 2340 L920 2340" class="arrow"/>
+  <text x="600" y="2320" class="small">POST /api/chat {is_code:true}</text>
+  <path d="M920 2390 L1280 2390" class="arrow"/>
+  <text x="990" y="2370" class="small">分析代码并生成反馈</text>
+  <path d="M920 2440 L1620 2440" class="arrow"/>
+  <text x="1115" y="2420" class="small">add_code_analysis() + progress +10</text>
+  <path d="M1620 2490 L1930 2490" class="arrow"/>
+  <text x="1692" y="2470" class="small">写入分析记录</text>
+</svg>

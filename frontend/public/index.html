@@ -1,0 +1,1528 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>苏格拉底式 AI 编程老师</title>
+    <link href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --system-accent-color: #0f7ae5;
+            --system-accent-light1: #2a8cff;
+            --system-accent-light2: #5aa8ff;
+            --system-accent-dark1: #0b63bb;
+            --system-accent-dark2: #094b8c;
+            --sidebar-tint-top: #f7f8fe;
+            --sidebar-tint-bottom: #f4ebff;
+            --workspace-bg: #ffffff;
+            --workspace-soft: #fafbfd;
+            --neutral-fill-rest: rgba(255, 255, 255, 0.82);
+            --neutral-fill-hover: rgba(255, 255, 255, 0.94);
+            --neutral-stroke-rest: rgba(15, 23, 42, 0.08);
+            --text-primary: rgba(17, 24, 39, 0.96);
+            --text-secondary: rgba(71, 85, 105, 0.82);
+            --text-tertiary: rgba(100, 116, 139, 0.72);
+            --text-on-accent: #ffffff;
+            --background-alt: rgba(255, 255, 255, 0.76);
+            --background-card: #ffffff;
+            --background-soft: #f8fbff;
+            --shadow-2: 0 1px 2px rgba(15, 23, 42, 0.04);
+            --shadow-4: 0 6px 18px rgba(15, 23, 42, 0.06);
+            --shadow-8: 0 14px 34px rgba(15, 23, 42, 0.08);
+            --shadow-16: 0 22px 54px rgba(15, 23, 42, 0.1);
+            --corner-radius-small: 8px;
+            --corner-radius-medium: 14px;
+            --corner-radius-large: 20px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+            background:
+                radial-gradient(circle at top left, rgba(157, 191, 255, 0.28), transparent 26%),
+                radial-gradient(circle at bottom left, rgba(229, 214, 255, 0.32), transparent 30%),
+                linear-gradient(180deg, #f8f9fd 0%, #fcfcfe 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 48px;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            background: rgba(255, 255, 255, 0.84);
+            border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+        }
+
+        .navbar-brand {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+            letter-spacing: -0.01em;
+        }
+
+        .navbar-user {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .identity-chip {
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        .user-avatar {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #8fc0ff, #3b95ef);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(15, 122, 229, 0.16);
+        }
+
+        .user-avatar:hover {
+            transform: scale(1.05);
+        }
+
+        .main-container {
+            display: flex;
+            height: 100vh;
+            padding-top: 48px;
+        }
+
+        .sidebar {
+            width: 280px;
+            padding: 20px 14px;
+            background:
+                linear-gradient(180deg, var(--sidebar-tint-top) 0%, var(--sidebar-tint-bottom) 100%);
+            border-right: 1px solid rgba(15, 23, 42, 0.05);
+            overflow-y: auto;
+        }
+
+        .sidebar::-webkit-scrollbar,
+        .content-area::-webkit-scrollbar,
+        .chat-messages::-webkit-scrollbar,
+        pre::-webkit-scrollbar {
+            width: 10px;
+            height: 10px;
+        }
+
+        .sidebar::-webkit-scrollbar-thumb,
+        .content-area::-webkit-scrollbar-thumb,
+        .chat-messages::-webkit-scrollbar-thumb,
+        pre::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.28);
+            border-radius: 999px;
+            border: 2px solid transparent;
+            background-clip: padding-box;
+        }
+
+        .sidebar::-webkit-scrollbar-thumb:hover,
+        .content-area::-webkit-scrollbar-thumb:hover,
+        .chat-messages::-webkit-scrollbar-thumb:hover,
+        pre::-webkit-scrollbar-thumb:hover {
+            background: rgba(148, 163, 184, 0.42);
+            background-clip: padding-box;
+        }
+
+        .sidebar::-webkit-scrollbar-track,
+        .content-area::-webkit-scrollbar-track,
+        .chat-messages::-webkit-scrollbar-track,
+        pre::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .nav-section {
+            margin-bottom: 24px;
+            padding-bottom: 18px;
+            border-bottom: 1px solid rgba(15, 23, 42, 0.05);
+        }
+
+        .nav-section:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .nav-title {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 10px;
+            padding: 0 16px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 10px 14px;
+            margin-bottom: 2px;
+            border-radius: var(--corner-radius-medium);
+            color: var(--text-primary);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.2s cubic-bezier(0.1, 0.9, 0.2, 1);
+            cursor: pointer;
+            position: relative;
+        }
+
+        .nav-item:hover {
+            background: rgba(255, 255, 255, 0.64);
+            transform: none;
+        }
+
+        .nav-item.active {
+            background: rgba(255, 255, 255, 0.72);
+            color: var(--system-accent-dark1);
+            font-weight: 500;
+            box-shadow: inset 0 0 0 1px rgba(15, 122, 229, 0.08);
+        }
+
+        .nav-item.active::before {
+            content: "";
+            position: absolute;
+            left: 8px;
+            top: 8px;
+            bottom: 8px;
+            width: 3px;
+            border-radius: 999px;
+            background: linear-gradient(180deg, #53a6ff, #0f7ae5);
+        }
+
+        .nav-icon {
+            width: 16px;
+            height: 16px;
+            margin-right: 12px;
+            opacity: 0.8;
+        }
+
+        .content-area {
+            flex: 1;
+            padding: 28px 32px;
+            overflow-y: auto;
+            background: var(--workspace-bg);
+            border-top-left-radius: 24px;
+            box-shadow: inset 1px 0 0 rgba(15, 23, 42, 0.03);
+        }
+
+        .content-header {
+            margin-bottom: 18px;
+        }
+
+        .content-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+            letter-spacing: -0.02em;
+        }
+
+        .content-subtitle {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .fluent-card {
+            background: var(--background-card);
+            border: 1px solid rgba(15, 23, 42, 0.06);
+            border-radius: var(--corner-radius-large);
+            padding: 20px 22px;
+            margin-bottom: 14px;
+            box-shadow: var(--shadow-2);
+            transition: all 0.3s cubic-bezier(0.1, 0.9, 0.2, 1);
+        }
+
+        .fluent-card:hover {
+            box-shadow: var(--shadow-4);
+            transform: translateY(-1px);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+
+        .card-title {
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .card-content {
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .stat-card {
+            background: var(--background-card);
+            border: 1px solid rgba(15, 23, 42, 0.06);
+            border-radius: var(--corner-radius-large);
+            padding: 18px;
+            text-align: center;
+            box-shadow: var(--shadow-2);
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 600;
+            color: var(--system-accent-color);
+            margin-bottom: 6px;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .stat-description {
+            font-size: 12px;
+            color: var(--text-tertiary);
+            margin-top: 4px;
+        }
+
+        .hero-note {
+            padding: 16px 18px;
+            border-radius: var(--corner-radius-large);
+            background: var(--workspace-soft);
+            border: 1px solid rgba(15, 23, 42, 0.05);
+            color: var(--text-secondary);
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .hero-note strong {
+            display: block;
+            margin-bottom: 6px;
+            color: var(--system-accent-dark1);
+            font-size: 13px;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 5px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            background: #f5f9ff;
+            border: 1px solid rgba(15, 122, 229, 0.14);
+            color: var(--system-accent-dark1);
+        }
+
+        .status-badge.complete {
+            background: rgba(16, 124, 16, 0.12);
+            border-color: rgba(16, 124, 16, 0.18);
+            color: #0f6f0f;
+        }
+
+        .menu-action {
+            width: 100%;
+            justify-content: flex-start;
+            background: transparent;
+            border: 1px solid transparent;
+            box-shadow: none;
+            margin: 0;
+        }
+
+        .menu-action + .menu-action {
+            margin-top: 4px;
+        }
+
+        .fluent-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 14px;
+            border: none;
+            border-radius: var(--corner-radius-medium);
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.1, 0.9, 0.2, 1);
+            text-decoration: none;
+            min-height: 36px;
+        }
+
+        .fluent-button-primary {
+            background: linear-gradient(135deg, #7eb7ff, #2d88e6);
+            color: var(--text-on-accent);
+        }
+
+        .fluent-button-primary:hover {
+            background: linear-gradient(135deg, #72b0ff, #237dd7);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-4);
+        }
+
+        .fluent-button-secondary {
+            background: #fbfcfe;
+            color: var(--text-primary);
+            border: 1px solid var(--neutral-stroke-rest);
+        }
+
+        .fluent-button-secondary:hover {
+            background: #ffffff;
+        }
+
+        .fluent-input {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1px solid var(--neutral-stroke-rest);
+            border-radius: var(--corner-radius-medium);
+            background: #fbfcfe;
+            font-size: 13px;
+            color: var(--text-primary);
+            transition: all 0.2s ease;
+            font-family: inherit;
+        }
+
+        .fluent-input:focus {
+            outline: none;
+            border-color: var(--system-accent-color);
+            background: #ffffff;
+            box-shadow: 0 0 0 2px rgba(15, 122, 229, 0.12);
+        }
+
+        textarea.fluent-input {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .chat-container {
+            display: flex;
+            flex-direction: column;
+            border-radius: var(--corner-radius-large);
+            overflow: hidden;
+            background: #ffffff;
+            border: 1px solid rgba(15, 23, 42, 0.06);
+            box-shadow: var(--shadow-2);
+            position: relative;
+        }
+
+        .chat-panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+            padding: 16px 18px 12px;
+            border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+            background: #ffffff;
+        }
+
+        .chat-panel-title {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .chat-panel-note {
+            font-size: 12px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-top: 4px;
+        }
+
+        .chat-panel-chip {
+            padding: 5px 10px;
+            border-radius: 999px;
+            background: #f7faff;
+            border: 1px solid rgba(15, 122, 229, 0.12);
+            font-size: 11px;
+            color: var(--system-accent-dark1);
+            white-space: nowrap;
+        }
+
+        .chat-messages {
+            min-height: 280px;
+            max-height: 460px;
+            overflow-y: auto;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            background:
+                linear-gradient(180deg, rgba(248, 251, 255, 0.66) 0%, rgba(255, 255, 255, 0.92) 22%, rgba(255, 255, 255, 1) 100%);
+        }
+
+        .chat-message {
+            max-width: 70%;
+            padding: 11px 14px;
+            border-radius: var(--corner-radius-large);
+            font-size: 13px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+        }
+
+        .chat-message.user {
+            align-self: flex-end;
+            background: linear-gradient(135deg, #7eb7ff, #2d88e6);
+            color: var(--text-on-accent);
+        }
+
+        .chat-message.assistant {
+            align-self: flex-start;
+            background: #fbfcfe;
+            border: 1px solid rgba(15, 23, 42, 0.06);
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.04);
+        }
+
+        .followups {
+            margin-top: 10px;
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .followups .fluent-button-secondary {
+            min-height: 32px;
+            padding: 6px 12px;
+            font-size: 12px;
+            border-radius: 999px;
+            background: #ffffff;
+        }
+
+        .chat-input-area {
+            padding: 18px;
+            border-top: 1px solid rgba(15, 23, 42, 0.06);
+            background: #fcfdff;
+        }
+
+        .chat-input-row {
+            display: flex;
+            gap: 12px;
+            align-items: flex-end;
+            padding: 10px;
+            border: 1px solid rgba(15, 23, 42, 0.07);
+            border-radius: 20px;
+            background: #ffffff;
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.7),
+                0 8px 18px rgba(15, 23, 42, 0.04);
+        }
+
+        .chat-input-row .fluent-input {
+            border: none;
+            background: transparent;
+            box-shadow: none;
+            padding: 10px 8px;
+            min-height: 88px;
+        }
+
+        .chat-input-row .fluent-input:focus {
+            box-shadow: none;
+            background: transparent;
+        }
+
+        .composer-note {
+            margin-top: 10px;
+            font-size: 12px;
+            color: var(--text-tertiary);
+        }
+
+        .user-menu {
+            min-width: 180px;
+            padding: 8px;
+            border: 1px solid rgba(15, 23, 42, 0.08);
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.96);
+            box-shadow: var(--shadow-8);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+
+        .empty-state {
+            text-align: center;
+            color: var(--text-secondary);
+            padding: 34px 18px;
+            border: 1px dashed rgba(148, 163, 184, 0.22);
+            border-radius: 18px;
+            background: linear-gradient(180deg, #fcfdff 0%, #f9fbff 100%);
+            font-size: 13px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .status-message {
+            display: none;
+            margin-bottom: 16px;
+            padding: 12px 14px;
+            border-radius: var(--corner-radius-medium);
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .status-message.show {
+            display: block;
+        }
+
+        .status-message.error {
+            background: rgba(209, 52, 56, 0.12);
+            color: #b4232a;
+        }
+
+        .status-message.info {
+            background: rgba(0, 120, 212, 0.12);
+            color: var(--system-accent-dark1);
+        }
+
+        .fluent-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.42);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+        }
+
+        .fluent-modal.open {
+            display: flex;
+        }
+
+        .modal-content {
+            width: min(560px, calc(100% - 32px));
+            background: var(--background-card);
+            border: 1px solid rgba(15, 23, 42, 0.06);
+            border-radius: 20px;
+            padding: 22px;
+            box-shadow: var(--shadow-16);
+        }
+
+        .assignment-modal {
+            width: min(1100px, calc(100% - 32px));
+        }
+
+        .modal-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        @media (max-width: 1100px) {
+            .main-container {
+                flex-direction: column;
+                height: auto;
+                min-height: 100vh;
+            }
+
+            .sidebar {
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+            }
+
+            .modal-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-brand">苏格拉底式 AI 编程老师</div>
+        <div class="navbar-user">
+            <span class="identity-chip" id="studentIdentityChip">未登录学生账号</span>
+            <div class="user-avatar" id="userAvatar" title="点击登录或打开用户菜单">登</div>
+        </div>
+    </nav>
+
+    <div class="fluent-modal" id="userMenu">
+        <div class="modal-content" style="max-width: 220px; padding: 16px;">
+            <button class="fluent-button fluent-button-secondary menu-action" id="teacherEntryBtn">教师入口</button>
+            <button class="fluent-button fluent-button-secondary menu-action" id="logoutBtn">退出登录</button>
+        </div>
+    </div>
+
+    <div class="main-container">
+        <aside class="sidebar">
+            <div class="nav-section">
+                <div class="nav-title">学习中心</div>
+                <a class="nav-item active" data-tab="dashboard">
+                    <svg class="nav-icon" fill="currentColor" viewBox="0 0 20 20"><path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z"/></svg>
+                    学习概览
+                </a>
+                <a class="nav-item" data-tab="chat">
+                    <svg class="nav-icon" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10c0 3.866-3.582 7-8 7a8.841 8.841 0 01-4.083-.98L2 17l1.338-3.123C2.493 12.767 2 11.434 2 10c0-3.866 3.582-7 8-7s8 3.134 8 7zM7 9H5v2h2V9zm8 0h-2v2h2V9zM9 9h2v2H9V9z" clip-rule="evenodd"/></svg>
+                    AI 对话
+                </a>
+                <a class="nav-item" data-tab="assignments">
+                    <svg class="nav-icon" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm2 6a1 1 0 011-1h6a1 1 0 110 2H7a1 1 0 01-1-1zm1 3a1 1 0 100 2h6a1 1 0 100-2H7z" clip-rule="evenodd"/></svg>
+                    作业管理
+                </a>
+            </div>
+        </aside>
+
+        <main class="content-area">
+            <div id="dashboard-content" class="tab-content active">
+                <div class="content-header">
+                    <h1 class="content-title">学习概览</h1>
+                    <p class="content-subtitle">查看你的学习进度和统计数据</p>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="dashProgress">--%</div>
+                        <div class="stat-label">学习进度</div>
+                        <div class="stat-description">根据作业与对话更新</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="dashAnalyses">--</div>
+                        <div class="stat-label">代码分析次数</div>
+                        <div class="stat-description">代码诊断次数</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="dashPending">--</div>
+                        <div class="stat-label">待完成作业</div>
+                        <div class="stat-description">未提交的作业数量</div>
+                    </div>
+                </div>
+                <div class="fluent-card">
+                    <div class="card-header">
+                        <h3 class="card-title">作业列表</h3>
+                    </div>
+                    <div class="card-content" id="assignmentList">
+                        <div style="text-align: center; color: var(--text-secondary); padding: 40px;">正在加载作业数据...</div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="chat-content" class="tab-content">
+                <div class="content-header">
+                    <h1 class="content-title">AI 学习对话</h1>
+                    <p class="content-subtitle">和 AI 导师持续对话，也可以在同一页直接做代码分析。</p>
+                </div>
+
+                <div class="fluent-card">
+                    <div class="chat-container">
+                        <div class="chat-panel-header">
+                            <div>
+                                <div class="chat-panel-title">对话工作台</div>
+                                <div class="chat-panel-note">可以问概念、报错、作业思路，也可以顺着 AI 建议继续往下追问。</div>
+                            </div>
+                            <div class="chat-panel-chip">AI + 上下文引导</div>
+                        </div>
+                        <div class="chat-messages" id="chatMessages">
+                            <div class="chat-message assistant" id="welcomeMessage">你好！我是你的编程导师，有什么问题可以问我。</div>
+                        </div>
+                        <div class="chat-input-area">
+                            <div class="chat-input-row">
+                                <textarea class="fluent-input" id="chatInput" placeholder="输入你的问题..." rows="2"></textarea>
+                                <button class="fluent-button fluent-button-primary" id="sendBtn">发送</button>
+                            </div>
+                            <div class="composer-note">Tip：如果你能说清楚“卡在第几步”或“已经试过什么”，AI 会更容易给出有用反馈。</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="fluent-card">
+                    <div class="card-header">
+                        <h3 class="card-title">代码分析</h3>
+                    </div>
+                    <div class="card-content">
+                        <p style="margin-bottom: 16px; color: var(--text-secondary); font-size: 14px;">
+                            你可以直接把代码贴在下面做诊断，分析结果会显示在这个页面里，也会更新到学习进度中。
+                        </p>
+                        <textarea class="fluent-input" id="codeInput" placeholder="在这里粘贴 Python、JavaScript 或算法练习代码..." rows="12" style="font-family: 'Consolas', 'Monaco', monospace; font-size: 13px;"></textarea>
+                        <div style="margin-top: 16px; text-align: right;">
+                            <button class="fluent-button fluent-button-primary" id="analyzeBtn">分析代码</button>
+                        </div>
+                        <div id="codeAnalysisResult" class="hidden" style="margin-top: 24px;">
+                            <h4 style="margin-bottom: 12px; color: var(--text-primary);">分析结果</h4>
+                            <div class="fluent-card" style="background: var(--background-alt); margin: 0;">
+                                <div id="analysisContent" style="white-space: pre-wrap; line-height: 1.7;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="assignments-content" class="tab-content">
+                <div class="content-header">
+                    <h1 class="content-title">作业管理</h1>
+                    <p class="content-subtitle">查看作业要求、历史提交和当前评测结果。</p>
+                </div>
+                <div class="fluent-card">
+                    <div class="card-header">
+                        <h3 class="card-title">作业列表</h3>
+                    </div>
+                    <div class="card-content" id="assignmentListDetailed">
+                        <div style="text-align: center; color: var(--text-secondary); padding: 40px;">正在加载作业数据...</div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div class="fluent-modal" id="authModal">
+        <div class="modal-content">
+            <h3 style="font-size: 20px; font-weight: 600; margin-bottom: 20px;">用户登录</h3>
+            <div class="status-message error" id="authError"></div>
+            <div style="display: flex; margin-bottom: 24px; background: var(--neutral-fill-rest); border-radius: var(--corner-radius-medium); padding: 4px;">
+                <button class="fluent-button" id="loginTab" style="flex: 1; background: var(--system-accent-color); color: var(--text-on-accent);">登录</button>
+                <button class="fluent-button" id="registerTab" style="flex: 1; background: transparent; color: var(--text-primary);">注册</button>
+            </div>
+
+            <div id="loginForm">
+                <div style="margin-bottom: 16px;">
+                    <label style="display: block; margin-bottom: 8px; font-size: 14px; font-weight: 500;">用户名</label>
+                    <input type="text" id="loginUsername" class="fluent-input" value="student">
+                </div>
+                <div style="margin-bottom: 24px;">
+                    <label style="display: block; margin-bottom: 8px; font-size: 14px; font-weight: 500;">密码</label>
+                    <input type="password" id="loginPassword" class="fluent-input" value="123">
+                </div>
+                <div style="display: flex; gap: 12px; justify-content: flex-end;">
+                    <button class="fluent-button fluent-button-secondary" type="button" id="cancelLoginBtn">取消</button>
+                    <button class="fluent-button fluent-button-primary" type="button" id="loginSubmit">登录</button>
+                </div>
+            </div>
+
+            <div id="registerForm" class="hidden">
+                <div style="margin-bottom: 16px;">
+                    <label style="display: block; margin-bottom: 8px; font-size: 14px; font-weight: 500;">用户名</label>
+                    <input type="text" id="registerUsername" class="fluent-input">
+                </div>
+                <div style="margin-bottom: 16px;">
+                    <label style="display: block; margin-bottom: 8px; font-size: 14px; font-weight: 500;">显示名称</label>
+                    <input type="text" id="registerDisplayName" class="fluent-input">
+                </div>
+                <div style="margin-bottom: 24px;">
+                    <label style="display: block; margin-bottom: 8px; font-size: 14px; font-weight: 500;">密码</label>
+                    <input type="password" id="registerPassword" class="fluent-input">
+                </div>
+                <div style="display: flex; gap: 12px; justify-content: flex-end;">
+                    <button class="fluent-button fluent-button-secondary" type="button" id="cancelRegisterBtn">取消</button>
+                    <button class="fluent-button fluent-button-primary" type="button" id="registerSubmit">注册</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="fluent-modal" id="assignmentModal">
+        <div class="modal-content assignment-modal">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                <h3 style="font-size: 20px; font-weight: 600;" id="modalTitle">作业详情</h3>
+                <button class="fluent-button fluent-button-secondary" id="closeModalBtn" style="width: 32px; height: 32px; padding: 0; border-radius: 50%;">✕</button>
+            </div>
+            <div class="modal-grid">
+                <div style="display: flex; flex-direction: column; gap: 16px;">
+                    <div class="fluent-card" style="margin: 0;">
+                        <div class="card-header"><h4 class="card-title">作业详情</h4></div>
+                        <div class="card-content" id="modalContent">
+                            <div style="text-align: center; color: var(--text-secondary); padding: 40px;">请选择一个作业查看详情</div>
+                        </div>
+                    </div>
+                    <div class="fluent-card" style="margin: 0;">
+                        <div class="card-header">
+                            <h4 class="card-title">当前评测结果</h4>
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <span class="status-badge" id="evaluationBadge">等待提交</span>
+                                <span style="font-size: 14px; font-weight: 500;" id="evaluationScore"></span>
+                            </div>
+                        </div>
+                        <div class="card-content">
+                            <div id="evaluationSummaryText" style="margin-bottom: 16px;">提交作业后，这里会显示评分摘要、反馈和各项 rubric。</div>
+                            <div id="evaluationFeedback" style="margin-bottom: 16px;"></div>
+                            <div id="rubricList"></div>
+                        </div>
+                    </div>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 16px;">
+                    <div class="fluent-card" style="margin: 0;">
+                        <div class="card-header"><h4 class="card-title">提交历史</h4></div>
+                        <div class="card-content" id="historyList">
+                            <div style="text-align: center; color: var(--text-secondary); padding: 40px;">暂无提交记录。</div>
+                        </div>
+                    </div>
+                    <div class="fluent-card" style="margin: 0;">
+                        <div class="card-header"><h4 class="card-title">选中提交的代码内容</h4></div>
+                        <div class="card-content">
+                            <pre id="submissionCode" style="background: #1e1e1e; color: #d4d4d4; padding: 16px; border-radius: var(--corner-radius-medium); font-family: 'Consolas', monospace; font-size: 13px; overflow: auto; max-height: 220px;">暂无提交内容。</pre>
+                        </div>
+                    </div>
+                    <div class="fluent-card" style="margin: 0;">
+                        <div class="card-header"><h4 class="card-title">提交本次作业</h4></div>
+                        <div class="card-content">
+                            <p style="margin-bottom: 16px; color: var(--text-secondary); font-size: 14px;">这里默认提交下方内容；如果留空，则会自动尝试使用 AI 对话页中的代码分析输入框。</p>
+                            <textarea id="assignmentSubmissionInput" class="fluent-input" placeholder="在这里输入要提交的作业内容..." style="font-family: 'Consolas', monospace; font-size: 13px; min-height: 120px;"></textarea>
+                            <div style="margin-top: 16px; text-align: right;">
+                                <button id="submitAssignmentBtn" class="fluent-button fluent-button-primary">提交作业</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="fluent-card" style="margin-top: 24px; margin-bottom: 0;">
+                <div class="card-content" id="assignmentConfigSummary">
+                    <h4 style="margin-bottom: 8px; color: var(--text-primary);">当前教师评分设置</h4>
+                    <p style="color: var(--text-secondary); font-size: 14px;">完整评分配置请在教师页面查看。</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const chatMessages = document.getElementById("chatMessages");
+        const chatInput = document.getElementById("chatInput");
+        const sendBtn = document.getElementById("sendBtn");
+        const codeInput = document.getElementById("codeInput");
+        const analyzeBtn = document.getElementById("analyzeBtn");
+        const studentIdentityChip = document.getElementById("studentIdentityChip");
+        const teacherEntryBtn = document.getElementById("teacherEntryBtn");
+        const logoutBtn = document.getElementById("logoutBtn");
+        const userAvatar = document.getElementById("userAvatar");
+        const authError = document.getElementById("authError");
+
+        let currentAssignment = null;
+        let currentAssignmentHistory = [];
+        let currentStudent = null;
+        const sessionId = localStorage.getItem("ai_teacher_session_id") || (() => {
+            const value = `sess_${Math.random().toString(16).slice(2)}_${Date.now()}`;
+            localStorage.setItem("ai_teacher_session_id", value);
+            return value;
+        })();
+
+        function byId(id) { return document.getElementById(id); }
+        function escapeHtml(value) {
+            return String(value ?? "")
+                .replaceAll("&", "&amp;")
+                .replaceAll("<", "&lt;")
+                .replaceAll(">", "&gt;")
+                .replaceAll('"', "&quot;")
+                .replaceAll("'", "&#39;");
+        }
+
+        function setStatus(message = "", type = "error") {
+            authError.textContent = message;
+            authError.className = `status-message ${type} ${message ? "show" : ""}`.trim();
+        }
+
+        function openAuthModal() {
+            setStatus("");
+            byId("authModal").classList.add("open");
+        }
+
+        function closeAuthModal() {
+            byId("authModal").classList.remove("open");
+        }
+
+        function toggleUserMenu() {
+            if (!currentStudent) {
+                openAuthModal();
+                return;
+            }
+            byId("userMenu").classList.toggle("open");
+        }
+
+        function closeUserMenu() {
+            byId("userMenu").classList.remove("open");
+        }
+
+        function setStudentIdentity(sessionData) {
+            currentStudent = sessionData && sessionData.authenticated ? sessionData : null;
+            if (currentStudent) {
+                studentIdentityChip.textContent = `当前学生：${currentStudent.display_name || currentStudent.username}`;
+                userAvatar.textContent = (currentStudent.display_name || currentStudent.username).charAt(0);
+                userAvatar.title = "打开用户菜单";
+            } else {
+                studentIdentityChip.textContent = "未登录学生账号";
+                userAvatar.textContent = "登";
+                userAvatar.title = "点击登录";
+            }
+        }
+
+        async function restoreStudentSession() {
+            try {
+                const res = await fetch("/api/auth/session");
+                const data = await res.json();
+                const payload = data?.session || {};
+                if (payload.authenticated && payload.role === "student") {
+                    setStudentIdentity(payload);
+                    return true;
+                }
+            } catch (error) {
+                console.error("restoreStudentSession failed", error);
+            }
+            setStudentIdentity(null);
+            return false;
+        }
+
+        async function loadDashboard() {
+            const res = await fetch("/api/dashboard");
+            if (res.status === 401) {
+                setStudentIdentity(null);
+                byId("dashProgress").textContent = "--%";
+                byId("dashAnalyses").textContent = "--";
+                byId("dashPending").textContent = "--";
+                return false;
+            }
+            const data = await res.json();
+            if (!data?.success) return false;
+            const dash = data.dashboard || {};
+            byId("dashProgress").textContent = `${Math.round(dash.learning_progress || 0)}%`;
+            byId("dashAnalyses").textContent = `${dash.code_analyses || 0}`;
+            byId("dashPending").textContent = `${dash.pending_assignments || 0}`;
+            if (data.student) {
+                setStudentIdentity({
+                    authenticated: true,
+                    role: "student",
+                    username: data.student.username,
+                    display_name: data.student.display_name,
+                    student_id: data.student.student_id || ""
+                });
+            }
+            return true;
+        }
+
+        function renderAssignmentList(assignments) {
+            const containers = [byId("assignmentList"), byId("assignmentListDetailed")];
+            if (!assignments || assignments.length === 0) {
+                containers.forEach((container) => {
+                    if (container) {
+                        container.innerHTML = `<div style="text-align:center; color: var(--text-secondary); padding: 40px;">当前没有可展示的作业。</div>`;
+                    }
+                });
+                return;
+            }
+
+            const listContent = assignments.map((assignment) => `
+                <div class="fluent-card" style="cursor:pointer; margin-bottom:12px;" data-assignment-id="${escapeHtml(assignment.assignment_id)}">
+                    <div class="card-header">
+                        <h4 class="card-title">${escapeHtml(assignment.title)}</h4>
+                        <span class="status-badge ${assignment.status === "completed" ? "complete" : ""}">${assignment.status === "completed" ? "已完成" : "待完成"}</span>
+                    </div>
+                    <div class="card-content">
+                        <p style="margin-bottom: 4px; font-size: 14px;">类型：${escapeHtml(assignment.language || "general")}</p>
+                        <p style="margin-bottom: 8px; font-size: 14px;">截止：${escapeHtml(assignment.due_date || "--")}</p>
+                        ${assignment.description ? `<p style="color: var(--text-tertiary); font-size: 13px;">${escapeHtml(assignment.description)}</p>` : ""}
+                    </div>
+                </div>
+            `).join("");
+
+            containers.forEach((container) => {
+                if (!container) return;
+                container.innerHTML = listContent;
+                container.querySelectorAll("[data-assignment-id]").forEach((item) => {
+                    item.addEventListener("click", () => openAssignment(item.dataset.assignmentId));
+                });
+            });
+        }
+
+        async function loadAssignments() {
+            const res = await fetch("/api/assignments");
+            const containers = [byId("assignmentList"), byId("assignmentListDetailed")];
+            if (res.status === 401) {
+                const loginPrompt = `
+                    <div style="text-align: center; padding: 40px;">
+                        <p style="margin-bottom: 16px; color: var(--text-secondary);">请先登录查看作业列表</p>
+                        <button class="fluent-button fluent-button-primary" type="button" id="openLoginFromAssignments">立即登录</button>
+                    </div>`;
+                containers.forEach((container) => {
+                    if (container) {
+                        container.innerHTML = loginPrompt;
+                        const btn = container.querySelector("#openLoginFromAssignments");
+                        if (btn) btn.addEventListener("click", openAuthModal);
+                    }
+                });
+                return false;
+            }
+            const data = await res.json();
+            if (data?.success) {
+                renderAssignmentList(data.assignments || []);
+                return true;
+            }
+            containers.forEach((container) => {
+                if (container) {
+                    container.innerHTML = `<div style="text-align:center; color: var(--text-secondary); padding: 40px;">加载作业列表失败，请稍后再试。</div>`;
+                }
+            });
+            return false;
+        }
+
+        async function openAssignment(assignmentId) {
+            const res = await fetch(`/api/assignments/detail?assignment_id=${encodeURIComponent(assignmentId)}`);
+            if (res.status === 401) {
+                setStudentIdentity(null);
+                openAuthModal();
+                return;
+            }
+            const data = await res.json();
+            if (!data?.success) {
+                alert("加载作业详情失败，请稍后再试。");
+                return;
+            }
+
+            currentAssignment = data.assignment || null;
+            byId("modalTitle").textContent = currentAssignment?.title || "作业详情";
+            renderAssignmentDetail(currentAssignment || {});
+            renderEvaluation(null);
+            renderSubmissionContent("");
+            renderAssignmentHistory([]);
+            byId("assignmentSubmissionInput").value = codeInput.value.trim();
+            await loadAssignmentHistory(assignmentId);
+            byId("assignmentModal").classList.add("open");
+        }
+
+        function renderAssignmentDetail(assignment) {
+            const sections = assignment.detail_sections || [];
+            const summaryHtml = assignment.evaluation_config_summary ? `
+                <h4 style="margin-bottom: 8px; color: var(--text-primary);">当前教师评分设置</h4>
+                <div style="display:flex; flex-wrap:wrap; gap:16px; font-size:14px; color: var(--text-secondary); margin-bottom: 12px;">
+                    <span>通过线：${escapeHtml(assignment.evaluation_config_summary.pass_threshold)}</span>
+                    <span>评分维度：${escapeHtml(assignment.evaluation_config_summary.dimension_count)}</span>
+                    <span>AI复核：${assignment.evaluation_config_summary.llm_review_enabled ? "已启用" : "未启用"}</span>
+                </div>
+                <button class="fluent-button fluent-button-secondary" type="button" id="openTeacherFromSummaryBtn">前往教师配置页</button>
+            ` : `
+                <h4 style="margin-bottom: 8px; color: var(--text-primary);">当前教师评分设置</h4>
+                <p style="font-size: 14px; color: var(--text-secondary);">完整评分配置请在教师页面查看。</p>
+            `;
+
+            byId("assignmentConfigSummary").innerHTML = summaryHtml;
+            byId("modalContent").innerHTML = `
+                <h4 style="margin-bottom: 8px; color: var(--text-primary);">${escapeHtml(assignment.title || "作业详情")}</h4>
+                <p style="font-size: 14px; color: var(--text-secondary); margin-bottom: 14px;">截止日期：${escapeHtml(assignment.due_date || "--")} · 当前状态：${assignment.status === "completed" ? "已完成" : "待完成"}</p>
+                ${sections.map((section) => section.type === "list"
+                    ? `<h4 style="margin: 14px 0 8px; color: var(--text-primary);">${escapeHtml(section.title)}</h4><ul style="padding-left: 18px;">${(section.items || []).map((item) => `<li style="margin-bottom: 6px;">${escapeHtml(item)}</li>`).join("")}</ul>`
+                    : `<h4 style="margin: 14px 0 8px; color: var(--text-primary);">${escapeHtml(section.title)}</h4><p>${escapeHtml(section.content || "")}</p>`
+                ).join("")}
+            `;
+
+            const summaryBtn = byId("openTeacherFromSummaryBtn");
+            if (summaryBtn) {
+                summaryBtn.addEventListener("click", () => {
+                    const assignmentKey = currentAssignment?.assignment_key;
+                    window.location.href = assignmentKey ? `/teacher?assignment_key=${encodeURIComponent(assignmentKey)}` : "/teacher";
+                });
+            }
+        }
+
+        function renderEvaluation(evaluation) {
+            const badge = byId("evaluationBadge");
+            const score = byId("evaluationScore");
+            const summary = byId("evaluationSummaryText");
+            const feedback = byId("evaluationFeedback");
+            const rubricList = byId("rubricList");
+
+            if (!evaluation) {
+                badge.className = "status-badge";
+                badge.textContent = "等待提交";
+                score.textContent = "";
+                summary.textContent = "提交作业后，这里会显示评分摘要、反馈和各项 rubric。";
+                feedback.textContent = "";
+                rubricList.innerHTML = "";
+                return;
+            }
+
+            badge.className = `status-badge ${evaluation.passed ? "complete" : ""}`;
+            badge.textContent = evaluation.passed ? "已通过" : "需改进";
+            score.textContent = `得分：${evaluation.score}/${evaluation.max_score}`;
+            summary.textContent = evaluation.summary || "";
+            feedback.textContent = evaluation.feedback || "";
+            rubricList.innerHTML = (evaluation.rubric || []).map((item) => `
+                <div class="fluent-card" style="margin-bottom: 8px; padding: 16px;">
+                    <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom: 8px;">
+                        <strong>${escapeHtml(item.name)}</strong>
+                        <span style="font-weight: 500; color: var(--system-accent-color);">${escapeHtml(item.score)}/${escapeHtml(item.max_score)}</span>
+                    </div>
+                    <div style="font-size: 13px; color: var(--text-secondary);">${escapeHtml(item.comment || "")}</div>
+                </div>
+            `).join("");
+        }
+
+        function renderSubmissionContent(content) {
+            byId("submissionCode").textContent = content && content.trim() ? content : "暂无提交内容。";
+        }
+
+        function renderAssignmentHistory(history) {
+            currentAssignmentHistory = history || [];
+            const historyList = byId("historyList");
+            if (!history.length) {
+                historyList.innerHTML = `<div style="text-align:center; color: var(--text-secondary); padding: 40px;">暂无提交记录。</div>`;
+                return;
+            }
+            historyList.innerHTML = history.map((item, index) => `
+                <div class="fluent-card" style="cursor:pointer; margin-bottom:8px; ${index === 0 ? "border:2px solid var(--system-accent-color);" : ""}" data-submission-id="${escapeHtml(item.submission_id)}">
+                    <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:8px;">
+                        <strong>${escapeHtml(item.submitted_at || "--")}</strong>
+                        <span style="color: var(--system-accent-color); font-weight: 500;">${item.evaluation ? `${escapeHtml(item.evaluation.score)}/${escapeHtml(item.evaluation.max_score)}` : "待评测"}</span>
+                    </div>
+                    <div style="font-size: 13px; color: var(--text-secondary);">${item.evaluation ? escapeHtml(item.evaluation.summary || "") : "该提交尚未生成评测结果。"}</div>
+                </div>
+            `).join("");
+            historyList.querySelectorAll("[data-submission-id]").forEach((item) => {
+                item.addEventListener("click", () => selectHistoryItem(item.dataset.submissionId));
+            });
+        }
+
+        function selectHistoryItem(submissionId) {
+            const target = currentAssignmentHistory.find((item) => item.submission_id === submissionId);
+            if (!target) return;
+            byId("historyList").querySelectorAll("[data-submission-id]").forEach((item) => {
+                item.style.border = "1px solid rgba(255, 255, 255, 0.2)";
+            });
+            const activeItem = byId("historyList").querySelector(`[data-submission-id="${submissionId}"]`);
+            if (activeItem) {
+                activeItem.style.border = "2px solid var(--system-accent-color)";
+            }
+            renderEvaluation(target.evaluation || null);
+            renderSubmissionContent(target.submission_content || "");
+        }
+
+        async function loadAssignmentHistory(assignmentId) {
+            const res = await fetch(`/api/assignments/history?assignment_id=${encodeURIComponent(assignmentId)}`);
+            if (res.status === 401) {
+                setStudentIdentity(null);
+                openAuthModal();
+                return;
+            }
+            const data = await res.json();
+            if (!data?.success) {
+                renderAssignmentHistory([]);
+                renderEvaluation(null);
+                renderSubmissionContent("");
+                return;
+            }
+            renderAssignmentHistory(data.history || []);
+            if (data.history && data.history.length > 0) {
+                selectHistoryItem(data.history[0].submission_id);
+            }
+        }
+
+        async function submitAssignment() {
+            if (!currentAssignment?.assignment_id) {
+                alert("请先选择一项作业。");
+                return;
+            }
+            const submissionContent = byId("assignmentSubmissionInput").value.trim() || codeInput.value.trim();
+            if (!submissionContent) {
+                alert("请先填写要提交的作业内容。");
+                return;
+            }
+            const submitBtn = byId("submitAssignmentBtn");
+            submitBtn.disabled = true;
+            try {
+                const res = await fetch("/api/assignments/submit", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        assignment_id: currentAssignment.assignment_id,
+                        title: currentAssignment.title,
+                        submission_content: submissionContent
+                    })
+                });
+                if (res.status === 401) {
+                    setStudentIdentity(null);
+                    openAuthModal();
+                    return;
+                }
+                const data = await res.json();
+                if (!data?.success) throw new Error(data?.message || "作业提交失败，请稍后再试。");
+                await loadAssignmentHistory(currentAssignment.assignment_id);
+                await loadDashboard();
+                await loadAssignments();
+                alert(`提交成功：${data.message || "作业已提交"}`);
+            } catch (error) {
+                alert(error.message || "作业提交失败，请稍后再试。");
+            } finally {
+                submitBtn.disabled = false;
+            }
+        }
+
+        async function requestFollowups(studentMessage, assistantMessage) {
+            try {
+                const res = await fetch("/api/chat/followups", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        student_message: studentMessage,
+                        assistant_message: assistantMessage,
+                        assignment_title: currentAssignment?.title || "",
+                        assignment_key: currentAssignment?.assignment_key || "",
+                        mode: "chat"
+                    })
+                });
+                if (!res.ok) return [];
+                const data = await res.json();
+                return data.suggestions || [];
+            } catch (error) {
+                return [];
+            }
+        }
+
+        function addMessage(content, role, options = {}) {
+            const div = document.createElement("div");
+            div.className = `chat-message ${role === "teacher" ? "assistant" : "user"}`;
+            div.textContent = content;
+
+            if (role === "teacher" && Array.isArray(options.followups) && options.followups.length) {
+                const followupDiv = document.createElement("div");
+                followupDiv.className = "followups";
+                options.followups.slice(0, 2).forEach((question) => {
+                    const btn = document.createElement("button");
+                    btn.className = "fluent-button fluent-button-secondary";
+                    btn.style.fontSize = "12px";
+                    btn.style.padding = "4px 8px";
+                    btn.textContent = question;
+                    btn.addEventListener("click", () => {
+                        chatInput.value = question;
+                        sendChat(question);
+                    });
+                    followupDiv.appendChild(btn);
+                });
+                div.appendChild(followupDiv);
+            }
+
+            chatMessages.appendChild(div);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        async function sendChat(prefilledMessage = "") {
+            const message = String(prefilledMessage || chatInput.value || "").trim();
+            if (!message) return;
+            if (!currentStudent) {
+                openAuthModal();
+                return;
+            }
+            addMessage(message, "student");
+            chatInput.value = "";
+            sendBtn.disabled = true;
+            try {
+                const res = await fetch("/api/chat", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ session_id: sessionId, message, is_code: false })
+                });
+                if (res.status === 401) {
+                    setStudentIdentity(null);
+                    openAuthModal();
+                    return;
+                }
+                const data = await res.json();
+                const reply = data.response || "暂时没有获取到回复。";
+                const followups = await requestFollowups(message, reply);
+                addMessage(reply, "teacher", { followups });
+                await loadDashboard();
+            } catch (error) {
+                addMessage("请求失败，请稍后再试。", "teacher");
+            } finally {
+                sendBtn.disabled = false;
+            }
+        }
+
+        async function analyzeCode() {
+            const code = codeInput.value.trim();
+            if (!code) {
+                alert("请先输入代码内容。");
+                return;
+            }
+            if (!currentStudent) {
+                openAuthModal();
+                return;
+            }
+            analyzeBtn.disabled = true;
+            try {
+                const res = await fetch("/api/chat", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ session_id: sessionId, message: code, is_code: true })
+                });
+                if (res.status === 401) {
+                    setStudentIdentity(null);
+                    openAuthModal();
+                    return;
+                }
+                const data = await res.json();
+                byId("analysisContent").textContent = data.response || "暂时没有获取到代码分析结果。";
+                byId("codeAnalysisResult").classList.remove("hidden");
+                await loadDashboard();
+            } catch (error) {
+                byId("analysisContent").textContent = "代码分析失败，请稍后再试。";
+                byId("codeAnalysisResult").classList.remove("hidden");
+            } finally {
+                analyzeBtn.disabled = false;
+            }
+        }
+
+        async function handleLogin() {
+            const username = byId("loginUsername").value.trim();
+            const password = byId("loginPassword").value;
+            if (!username || !password) {
+                setStatus("请输入用户名和密码。");
+                return;
+            }
+            try {
+                const res = await fetch("/api/auth/student/login", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ username, password })
+                });
+                const data = await res.json();
+                if (!data?.success) throw new Error(data?.message || "登录失败。");
+                await restoreStudentSession();
+                await Promise.all([loadDashboard(), loadAssignments()]);
+                closeAuthModal();
+                closeUserMenu();
+            } catch (error) {
+                setStatus(error.message || "登录失败。");
+            }
+        }
+
+        async function handleRegister() {
+            const username = byId("registerUsername").value.trim();
+            const displayName = byId("registerDisplayName").value.trim();
+            const password = byId("registerPassword").value;
+            if (!username || !displayName || !password) {
+                setStatus("请填写完整注册信息。");
+                return;
+            }
+            try {
+                const res = await fetch("/api/auth/student/register", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ username, password, display_name: displayName })
+                });
+                const data = await res.json();
+                if (!data?.success) throw new Error(data?.message || "注册失败。");
+                await restoreStudentSession();
+                await Promise.all([loadDashboard(), loadAssignments()]);
+                closeAuthModal();
+                closeUserMenu();
+            } catch (error) {
+                setStatus(error.message || "注册失败。");
+            }
+        }
+
+        async function handleLogout() {
+            try {
+                await fetch("/api/auth/logout", { method: "POST" });
+            } catch (error) {
+                console.error("logout failed", error);
+            }
+            setStudentIdentity(null);
+            closeUserMenu();
+            byId("dashProgress").textContent = "--%";
+            byId("dashAnalyses").textContent = "--";
+            byId("dashPending").textContent = "--";
+            chatMessages.innerHTML = `<div class="chat-message assistant" id="welcomeMessage">你好！我是你的编程导师，有什么问题可以问我。</div>`;
+            byId("codeAnalysisResult").classList.add("hidden");
+            loadAssignments();
+            openAuthModal();
+        }
+
+        function switchAuthTab(mode) {
+            const isLogin = mode === "login";
+            byId("loginTab").style.background = isLogin ? "var(--system-accent-color)" : "transparent";
+            byId("loginTab").style.color = isLogin ? "var(--text-on-accent)" : "var(--text-primary)";
+            byId("registerTab").style.background = isLogin ? "transparent" : "var(--system-accent-color)";
+            byId("registerTab").style.color = isLogin ? "var(--text-primary)" : "var(--text-on-accent)";
+            byId("loginForm").classList.toggle("hidden", !isLogin);
+            byId("registerForm").classList.toggle("hidden", isLogin);
+            setStatus("");
+        }
+
+        function closeAssignmentModal() {
+            byId("assignmentModal").classList.remove("open");
+            currentAssignment = null;
+            currentAssignmentHistory = [];
+        }
+
+        document.querySelectorAll(".nav-item").forEach((item) => {
+            item.addEventListener("click", (e) => {
+                e.preventDefault();
+                document.querySelectorAll(".nav-item").forEach((nav) => nav.classList.remove("active"));
+                document.querySelectorAll(".tab-content").forEach((tab) => tab.classList.remove("active"));
+                item.classList.add("active");
+                const tabId = `${item.dataset.tab}-content`;
+                const target = byId(tabId);
+                if (target) target.classList.add("active");
+            });
+        });
+
+        userAvatar.addEventListener("click", toggleUserMenu);
+        teacherEntryBtn.addEventListener("click", () => { window.location.href = "/teacher"; });
+        logoutBtn.addEventListener("click", handleLogout);
+        sendBtn.addEventListener("click", sendChat);
+        analyzeBtn.addEventListener("click", analyzeCode);
+        byId("loginSubmit").addEventListener("click", handleLogin);
+        byId("registerSubmit").addEventListener("click", handleRegister);
+        byId("cancelLoginBtn").addEventListener("click", closeAuthModal);
+        byId("cancelRegisterBtn").addEventListener("click", closeAuthModal);
+        byId("loginTab").addEventListener("click", () => switchAuthTab("login"));
+        byId("registerTab").addEventListener("click", () => switchAuthTab("register"));
+        byId("closeModalBtn").addEventListener("click", closeAssignmentModal);
+        byId("submitAssignmentBtn").addEventListener("click", submitAssignment);
+
+        chatInput.addEventListener("keypress", (e) => {
+            if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                sendChat();
+            }
+        });
+
+        document.addEventListener("click", (e) => {
+            if (e.target.classList.contains("fluent-modal")) {
+                e.target.classList.remove("open");
+            }
+        });
+
+        document.addEventListener("DOMContentLoaded", async () => {
+            switchAuthTab("login");
+            const restored = await restoreStudentSession();
+            if (restored) {
+                await Promise.all([loadDashboard(), loadAssignments()]);
+            } else {
+                await loadAssignments();
+                openAuthModal();
+            }
+        });
+    </script>
+</body>
+</html>

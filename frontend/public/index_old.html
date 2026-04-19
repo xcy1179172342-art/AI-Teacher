@@ -1,0 +1,1452 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>苏格拉底式 AI 编程老师</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.10/dist/full.min.css" rel="stylesheet" type="text/css" />
+<style>
+        :root {
+            --primary: #3b82f6;
+            --primary-dark: #1d4ed8;
+        }
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: #f8fafc;
+        }
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            background-image:
+                linear-gradient(rgba(255,255,255,.08) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,.08) 1px, transparent 1px);
+            background-size: 32px 32px;
+            mask-image: linear-gradient(180deg, rgba(0,0,0,.18), transparent 70%);
+            z-index: 0;
+        }
+        body::after {
+            content: "";
+            position: fixed;
+            width: 420px;
+            height: 420px;
+            right: 24px;
+            bottom: 18px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(146,216,255,.28), rgba(96,188,255,.2) 38%, rgba(160,211,255,0));
+            filter: blur(26px);
+            pointer-events: none;
+            z-index: 0;
+        }
+        .page-shell {
+            position: relative;
+            z-index: 1;
+            width: min(1360px, calc(100% - 32px));
+            margin: 20px auto 36px;
+        }
+        .glass {
+            position: relative;
+            overflow: hidden;
+            border-radius: var(--radius-xl);
+            background: linear-gradient(160deg, rgba(255,255,255,.38), rgba(255,255,255,.14));
+            border: 1px solid rgba(255,255,255,.48);
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+        }
+        .glass::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            border: 1px solid rgba(255,255,255,.34);
+            pointer-events: none;
+        }
+        .glass::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            background:
+                radial-gradient(circle at top left, rgba(255,255,255,.46), transparent 32%),
+                linear-gradient(135deg, rgba(126,189,255,.12), transparent 34%, rgba(101,185,255,.08) 100%);
+            pointer-events: none;
+            mix-blend-mode: screen;
+        }
+        .topbar {
+            display: grid;
+            grid-template-columns: minmax(0, 1.35fr) minmax(280px, .65fr);
+            gap: 18px;
+            padding: 22px 24px;
+            margin-bottom: 18px;
+            align-items: stretch;
+            background:
+                linear-gradient(135deg, rgba(255,255,255,.34), rgba(255,255,255,.14)),
+                linear-gradient(120deg, rgba(102,182,255,.1), rgba(149,213,255,.08));
+        }
+        .brand-block {
+            display: grid;
+            gap: 14px;
+            align-content: center;
+        }
+        .eyebrow {
+            display: inline-flex;
+            width: fit-content;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, rgba(255,255,255,.92), rgba(255,255,255,.56));
+            border: 1px solid rgba(255,255,255,.88);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.98), 0 6px 16px rgba(112, 170, 235, .12);
+            color: var(--primary);
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: .06em;
+        }
+        .eyebrow::before {
+            content: "";
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #88c7ff, #2d6fae);
+            box-shadow: 0 0 0 4px rgba(136,199,255,.16);
+        }
+        .brand-block h1 {
+            margin: 0;
+            font-size: clamp(32px, 4vw, 48px);
+            line-height: 1.08;
+            color: transparent;
+            background: linear-gradient(135deg, #1f63c7 0%, #3d86ff 42%, #74b9ff 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+        }
+        .brand-block p {
+            margin: 0;
+            max-width: 720px;
+            line-height: 1.75;
+            color: var(--muted);
+        }
+        .hero-overview {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0;
+            align-content: stretch;
+            padding: 10px 0 0 18px;
+            position: relative;
+        }
+        .hero-stat {
+            border-radius: 0;
+            padding: 18px 18px 18px 22px;
+            background: transparent;
+            border: none;
+            box-shadow: none;
+            position: relative;
+        }
+        .hero-stat::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 18px;
+            bottom: 18px;
+            width: 1px;
+            background: linear-gradient(180deg, rgba(132,191,255,.08), rgba(255,255,255,.78), rgba(132,191,255,.22));
+        }
+        .hero-stat:nth-child(1)::after,
+        .hero-stat:nth-child(2)::after {
+            content: "";
+            position: absolute;
+            left: 22px;
+            right: 18px;
+            bottom: 0;
+            height: 1px;
+            background: linear-gradient(90deg, rgba(255,255,255,.72), rgba(135,194,255,.24), rgba(168,221,255,.24));
+        }
+        .hero-stat label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 700;
+        }
+        .hero-stat strong {
+            display: block;
+            font-size: 24px;
+            color: var(--primary);
+            margin-bottom: 6px;
+        }
+        .hero-stat span {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.6;
+        }
+        .layout {
+            display: grid;
+            grid-template-columns: 320px minmax(0, 1fr);
+            gap: 22px;
+        }
+        .sidebar, .main {
+            display: grid;
+            gap: 22px;
+            align-content: start;
+        }
+        .panel-body { padding: 22px; }
+        .sidebar > .glass,
+        .main > .glass {
+            background:
+                linear-gradient(160deg, rgba(255,255,255,.34), rgba(255,255,255,.12)),
+                linear-gradient(135deg, rgba(106,190,255,.08), rgba(171,224,255,.06));
+        }
+        .section-title {
+            margin: 0 0 14px;
+            font-size: 13px;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: var(--primary);
+        }
+        .panel-lead {
+            margin: -2px 0 16px;
+            color: var(--muted);
+            line-height: 1.7;
+            font-size: 14px;
+        }
+        .stats {
+            display: grid;
+            gap: 0;
+            position: relative;
+        }
+        .card,
+        .item-card,
+        .detail-card,
+        .input-shell,
+        .teacher-card,
+        .workspace-frame {
+            background: var(--panel);
+            border: 1px solid rgba(255,255,255,.74);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.92), var(--shadow-soft);
+            border-radius: var(--radius-md);
+        }
+        .card, .item-card, .detail-card, .teacher-card { padding: 18px; }
+        .card h3, .teacher-card h4 {
+            margin: 0 0 8px;
+            color: var(--primary);
+            font-size: 16px;
+        }
+        .stats .card {
+            background: transparent;
+            border: none;
+            border-radius: 0;
+            box-shadow: none;
+            padding: 18px 0;
+            position: relative;
+        }
+        .stats .card + .card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, rgba(255,255,255,.7), rgba(112,184,255,.28), rgba(171,224,255,.18));
+        }
+        .stat-value {
+            font-size: 34px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 6px;
+            letter-spacing: -.02em;
+        }
+        .muted, .meta, .summary-text, .rubric-comment {
+            color: var(--muted);
+            line-height: 1.7;
+        }
+        .assignment-list, .history-list, .rubric-list, .teacher-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .item-card, .teacher-card {
+            cursor: pointer;
+            transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+        }
+        .item-card:hover, .teacher-card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(255,255,255,.4);
+            box-shadow: 0 12px 26px rgba(82,138,191,.12), 0 0 0 1px rgba(144, 195, 255, .1);
+        }
+        .item-card + .item-card,
+        .teacher-card + .teacher-card,
+        .rubric-item + .rubric-item {
+            margin-top: 12px;
+        }
+        .item-head, .rubric-head, .teacher-head, .evaluation-head {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            align-items: flex-start;
+            flex-wrap: wrap;
+        }
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 999px;
+            padding: 5px 12px;
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        .badge.pending { background: rgba(254,249,195,.96); color: #a16207; }
+        .badge.completed, .badge.pass { background: rgba(209,250,229,.95); color: #0f766e; }
+        .badge.fail { background: rgba(254,226,226,.95); color: #b45309; }
+        .badge.teacher { background: rgba(219,234,254,.95); color: #1d4ed8; }
+        .workspace-frame { padding: 0; }
+        .workspace-frame {
+            background: transparent;
+            border: none;
+            box-shadow: none;
+        }
+        .chat-box { display: grid; gap: 14px; }
+        .chat-messages {
+            min-height: 340px;
+            max-height: 480px;
+            overflow: auto;
+            display: grid;
+            gap: 14px;
+            padding: 4px 0 0;
+        }
+        .message {
+            max-width: 88%;
+            padding: 14px 16px;
+            border-radius: 20px;
+            line-height: 1.78;
+            white-space: pre-wrap;
+            word-break: break-word;
+            box-shadow: 0 10px 24px rgba(90,142,190,.08);
+        }
+        .message.teacher {
+            background:
+                linear-gradient(180deg, rgba(255,255,255,.94), rgba(245,250,255,.78)),
+                linear-gradient(135deg, rgba(110,196,255,.06), rgba(168,221,255,.04));
+            border: 1px solid rgba(255,255,255,.96);
+            border-bottom-left-radius: 8px;
+        }
+        .message.student {
+            margin-left: auto;
+            background: linear-gradient(135deg, #59c4ff 0%, #4d9cff 52%, #3f7ff2 100%);
+            color: #fff;
+            border-bottom-right-radius: 8px;
+            box-shadow: 0 16px 30px rgba(86, 140, 255, .22);
+        }
+        .message-content { white-space: pre-wrap; }
+        .followup-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 12px;
+        }
+        .followup-btn {
+            padding: 8px 12px;
+            border-radius: 999px;
+            border: 1px solid rgba(184,214,245,.68);
+            background: linear-gradient(135deg, rgba(255,255,255,.86), rgba(255,255,255,.5));
+            color: #2a63bc;
+            font-size: 13px;
+            line-height: 1.45;
+            box-shadow: none;
+        }
+        .followup-btn:hover {
+            box-shadow: 0 10px 20px rgba(74,144,217,.14);
+            border-color: rgba(135, 190, 255, .72);
+        }
+        .input-shell {
+            padding: 0;
+            background: transparent;
+            border: none;
+            box-shadow: none;
+        }
+        textarea, button, input { font: inherit; }
+        textarea, input {
+            width: 100%;
+            border: 1px solid var(--line);
+            border-radius: var(--radius-sm);
+            padding: 13px 15px;
+            color: var(--text);
+            background: linear-gradient(180deg, rgba(255,255,255,.92), rgba(255,255,255,.74));
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.98);
+            outline: none;
+        }
+        textarea:focus, input:focus {
+            border-color: rgba(74,144,217,.68);
+            box-shadow: 0 0 0 4px rgba(122,189,240,.16);
+        }
+        textarea { resize: vertical; }
+        .chat-input-row {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 12px;
+            align-items: end;
+            padding: 16px 0 0;
+            border-top: 1px solid rgba(255,255,255,.5);
+        }
+        #chatInput { min-height: 72px; }
+        .code-editor textarea, .submission-code {
+            background:
+                linear-gradient(180deg, rgba(16,46,76,.96), rgba(20,39,70,.98)),
+                linear-gradient(135deg, rgba(88,198,255,.18), rgba(86,160,255,.14));
+            color: #eaf6ff;
+            font-family: "Consolas", "Courier New", monospace;
+            font-size: 14px;
+            line-height: 1.72;
+        }
+        .code-editor textarea { min-height: 280px; }
+        button {
+            border: none;
+            border-radius: 14px;
+            padding: 12px 18px;
+            background: linear-gradient(135deg, #62c4ff 0%, #4f92ff 48%, #3f7ff2 100%);
+            color: #fff;
+            cursor: pointer;
+            font-weight: 700;
+            box-shadow: 0 16px 30px rgba(88, 138, 255, .24);
+            transition: transform .18s ease, box-shadow .18s ease, opacity .18s ease;
+        }
+        button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 20px 36px rgba(88, 138, 255, .3);
+        }
+        button.secondary {
+            background: linear-gradient(135deg, rgba(255,255,255,.86), rgba(255,255,255,.48));
+            color: #295fb6;
+            border: 1px solid rgba(182,211,245,.62);
+            box-shadow: none;
+        }
+        button:disabled { opacity: .72; cursor: wait; }
+        .submission-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 16px;
+            flex-wrap: wrap;
+        }
+        .modal {
+            position: fixed;
+            inset: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            background: linear-gradient(135deg, rgba(102,155,219,.18), rgba(137,205,255,.14));
+            z-index: 10;
+            backdrop-filter: blur(10px);
+        }
+        .modal.open { display: flex; }
+        .modal-card {
+            width: min(1080px, 100%);
+            max-height: calc(100vh - 48px);
+            overflow: auto;
+            padding: 24px;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+        .modal-header h3 {
+            margin: 0;
+            color: var(--primary);
+            font-size: 26px;
+        }
+        .icon-button {
+            width: 42px;
+            height: 42px;
+            padding: 0;
+            border-radius: 50%;
+            background: linear-gradient(135deg, rgba(255,255,255,.86), rgba(255,255,255,.48));
+            color: var(--primary);
+            box-shadow: none;
+        }
+        .detail-grid, .form-grid { display: grid; gap: 16px; }
+        .evaluation-panel {
+            background:
+                linear-gradient(180deg, rgba(255,255,255,.9), rgba(241,250,255,.72)),
+                linear-gradient(135deg, rgba(91,198,255,.08), rgba(171,224,255,.06));
+        }
+        .evaluation-score {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-top: 8px;
+        }
+        .rubric-item, .history-item {
+            background: linear-gradient(150deg, rgba(255,255,255,.62), rgba(255,255,255,.28));
+            border: 1px solid rgba(255,255,255,.64);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            box-shadow: 0 10px 24px rgba(87, 126, 190, .08);
+        }
+        .history-item.active {
+            border-color: rgba(81,156,219,.84);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.96), 0 0 0 3px rgba(110,181,235,.14), 0 18px 30px rgba(82,138,191,.14);
+        }
+        .submission-code {
+            margin: 0;
+            border-radius: var(--radius-sm);
+            padding: 16px;
+            max-height: 280px;
+            overflow: auto;
+            white-space: pre-wrap;
+            word-break: break-word;
+            border: 1px solid rgba(255,255,255,.14);
+        }
+        .empty-note {
+            padding: 18px;
+            border-radius: var(--radius-sm);
+            background: linear-gradient(135deg, rgba(255,255,255,.72), rgba(255,255,255,.4));
+            border: 1px dashed rgba(132,185,227,.46);
+            color: var(--muted);
+        }
+        .teacher-summary { display: grid; gap: 10px; }
+        .teacher-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px 12px;
+            color: var(--muted);
+            font-size: 14px;
+        }
+        .teacher-actions {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+        }
+        .assignment-list,
+        .teacher-list {
+            display: grid;
+            gap: 8px;
+        }
+        .assignment-list .item-card,
+        .teacher-list .teacher-card {
+            background: linear-gradient(135deg, rgba(255,255,255,.4), rgba(255,255,255,.18));
+            border: 1px solid rgba(255,255,255,.56);
+            box-shadow: 0 10px 24px rgba(87, 126, 190, .08);
+        }
+        .field { display: grid; gap: 8px; }
+        .field label {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        .field small { color: var(--muted); }
+        .field textarea { min-height: 110px; }
+        .field textarea.large { min-height: 200px; }
+        .row-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+        .checkbox-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 14px;
+            border-radius: var(--radius-sm);
+            background: linear-gradient(135deg, rgba(255,255,255,.82), rgba(255,255,255,.48));
+            border: 1px solid rgba(255,255,255,.82);
+        }
+        .checkbox-row input { width: auto; box-shadow: none; }
+        .dimension-list { display: grid; gap: 14px; }
+        .dimension-card {
+            padding: 16px;
+            border-radius: var(--radius-md);
+            background: linear-gradient(150deg, rgba(255,255,255,.84), rgba(255,255,255,.44));
+            border: 1px solid rgba(255,255,255,.84);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.92), var(--shadow-soft);
+        }
+        .dimension-toolbar {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            align-items: center;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+        .dimension-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr 120px;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+        .dimension-card textarea { min-height: 88px; }
+        .dimension-card textarea.compact { min-height: 72px; }
+        .helper-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+        .hero-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+        .account-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 14px;
+            border-radius: 999px;
+            color: #2459af;
+            background: linear-gradient(135deg, rgba(255,255,255,.84), rgba(255,255,255,.48));
+            border: 1px solid rgba(255,255,255,.88);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.96);
+            font-size: 13px;
+            font-weight: 700;
+        }
+        .toolbar-link {
+            padding: 8px 10px;
+            border: none;
+            border-radius: 999px;
+            background: transparent;
+            color: #4e73a3;
+            box-shadow: none;
+            font-size: 13px;
+            font-weight: 700;
+        }
+        .toolbar-link:hover {
+            transform: none;
+            box-shadow: none;
+            color: #2459af;
+            background: rgba(255,255,255,.26);
+        }
+        .auth-overlay {
+            position: fixed;
+            inset: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            z-index: 30;
+            background: linear-gradient(135deg, rgba(224,242,255,.58), rgba(196,228,255,.52));
+            backdrop-filter: blur(18px);
+        }
+        .auth-overlay.open { display: flex; }
+        .auth-card {
+            width: min(860px, 100%);
+            display: grid;
+            grid-template-columns: minmax(0, 1.1fr) minmax(320px, .9fr);
+            gap: 18px;
+            padding: 22px;
+        }
+        .auth-side {
+            padding: 20px;
+            border-radius: var(--radius-lg);
+            background: linear-gradient(160deg, rgba(255,255,255,.5), rgba(255,255,255,.18));
+            border: 1px solid rgba(255,255,255,.58);
+        }
+        .auth-side h3, .auth-panel h3 {
+            margin: 0 0 12px;
+            color: var(--primary);
+            font-size: 24px;
+        }
+        .auth-side p { margin: 0 0 12px; color: var(--muted); line-height: 1.8; }
+        .auth-panel {
+            padding: 20px;
+            border-radius: var(--radius-lg);
+            background: linear-gradient(160deg, rgba(255,255,255,.7), rgba(255,255,255,.3));
+            border: 1px solid rgba(255,255,255,.68);
+        }
+        .auth-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+        .auth-tab {
+            background: linear-gradient(135deg, rgba(255,255,255,.82), rgba(255,255,255,.46));
+            color: #295fb6;
+            border: 1px solid rgba(182,211,245,.62);
+            box-shadow: none;
+        }
+        .auth-tab.active {
+            background: linear-gradient(135deg, #62c4ff 0%, #4f92ff 48%, #3f7ff2 100%);
+            color: #fff;
+            box-shadow: 0 14px 26px rgba(88, 138, 255, .2);
+        }
+        .auth-form { display: none; gap: 12px; }
+        .auth-form.active { display: grid; }
+        .auth-note {
+            margin-top: 8px;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.7;
+        }
+        .auth-error {
+            display: none;
+            margin-top: 10px;
+            padding: 10px 12px;
+            border-radius: 12px;
+            background: rgba(254,226,226,.88);
+            color: #b45309;
+            font-size: 13px;
+        }
+        .auth-error.show { display: block; }
+        ::-webkit-scrollbar { width: 10px; height: 10px; }
+        ::-webkit-scrollbar-thumb {
+            border-radius: 999px;
+            background: linear-gradient(180deg, rgba(116,196,255,.7), rgba(78,148,255,.6));
+            border: 2px solid transparent;
+            background-clip: padding-box;
+        }
+        ::-webkit-scrollbar-track { background: transparent; }
+        @media (max-width: 1100px) {
+            .topbar { grid-template-columns: 1fr; }
+            .hero-overview { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+            .layout { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 820px) {
+            .page-shell { width: min(100% - 18px, 100%); margin: 12px auto 20px; }
+            .topbar, .panel-body, .modal-card { padding: 18px; }
+            .hero-overview { grid-template-columns: 1fr 1fr; }
+            .chat-input-row, .row-2, .dimension-grid { grid-template-columns: 1fr; }
+            .auth-card { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 580px) {
+            .hero-overview { grid-template-columns: 1fr; }
+            .message { max-width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="page-shell">
+        <section class="glass topbar">
+            <div class="brand-block">
+                <span class="eyebrow">AI LEARNING WORKSPACE</span>
+                <h1>苏格拉底式 AI 编程老师</h1>
+                <p>围绕编程学习、代码讲解、作业评测和过程回放，帮助学生把“会写答案”慢慢走成“真正理解”。现在也支持教师直接配置评分标准、参考答案与评分维度。</p>
+                <div class="hero-toolbar">
+                    <span class="account-chip" id="studentIdentityChip">未登录学生账号</span>
+                    <button class="toolbar-link" type="button" id="teacherEntryBtn">教师入口</button>
+                    <button class="toolbar-link" type="button" id="logoutBtn">退出学生账号</button>
+                </div>
+            </div>
+            <div class="hero-overview">
+                <article class="hero-stat">
+                    <label>学习模式</label>
+                    <strong>对话 + 实战</strong>
+                    <span>把知识讲解、代码纠错和作业评测放进同一个学习工作台。</span>
+                </article>
+                <article class="hero-stat">
+                    <label>当前核心能力</label>
+                    <strong>智能评测</strong>
+                    <span>支持教师标准、参考答案、维度评分和提交历史回放。</span>
+                </article>
+                <article class="hero-stat">
+                    <label>交互特色</label>
+                    <strong>建议追问</strong>
+                    <span>每次 AI 回复后都会给出更贴上下文的下一步提问按钮。</span>
+                </article>
+                <article class="hero-stat">
+                    <label>适用场景</label>
+                    <strong>编程学习平台</strong>
+                    <span>面向学生训练、教师配置与过程可追溯的教学闭环。</span>
+                </article>
+            </div>
+        </section>
+
+        <div class="layout">
+            <aside class="sidebar">
+                <section class="glass panel-body">
+                    <h2 class="section-title">学习概览</h2>
+                    <p class="panel-lead">这里集中展示当前学习进度、代码分析活跃度和待完成作业，像一个轻量学习仪表盘。</p>
+                    <div class="stats">
+                        <article class="card"><h3>当前学习进度</h3><div class="stat-value" id="dashProgress">--%</div><div class="muted">根据作业、对话和代码分析结果动态更新。</div></article>
+                        <article class="card"><h3>代码分析次数</h3><div class="stat-value" id="dashAnalyses">--</div><div class="muted">记录学生主动提交代码进行诊断的次数。</div></article>
+                        <article class="card"><h3>待完成作业</h3><div class="stat-value" id="dashPending">--</div><div class="muted">显示当前还未提交完成的作业数量。</div></article>
+                    </div>
+                </section>
+
+                <section class="glass panel-body">
+                    <h2 class="section-title">作业列表</h2>
+                    <p class="panel-lead">左侧保留所有任务入口，随时打开题目详情、评测结果和提交历史。</p>
+                    <ul class="assignment-list" id="assignmentList"><li class="empty-note">正在加载作业数据...</li></ul>
+                </section>
+            </aside>
+
+            <main class="main">
+                <section class="glass panel-body">
+                    <h2 class="section-title">AI 学习对话</h2>
+                    <p class="panel-lead">把这里当成你的编程导师聊天区。可以问概念、追问报错，也可以点 AI 提供的建议问题继续往下学。</p>
+                    <div class="workspace-frame chat-box">
+                        <div class="chat-messages" id="chatMessages"><div class="message teacher" id="welcomeMessage"></div></div>
+                        <div class="input-shell"><div class="chat-input-row"><textarea id="chatInput"></textarea><button id="sendBtn"></button></div></div>
+                    </div>
+                </section>
+
+                <section class="glass panel-body code-editor">
+                    <h2 class="section-title">代码分析区</h2>
+                    <p class="panel-lead">把代码贴进来，系统会结合 AI 分析、作业评测和教师规则给出更有教学感的反馈。</p>
+                    <p class="muted" id="codeEditorHint"></p>
+                    <div class="workspace-frame">
+                        <div class="input-shell"><textarea id="codeEditor"></textarea></div>
+                    </div>
+                    <div class="submission-actions"><button id="submitCodeBtn"></button></div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <div class="modal" id="assignmentModal">
+        <div class="glass modal-card">
+            <div class="modal-header"><h3 id="modalTitle"></h3><button class="icon-button" id="closeModalBtn" aria-label="close">&times;</button></div>
+            <div class="detail-grid">
+                <section class="detail-card" id="modalContent"></section>
+                <section class="detail-card" id="assignmentConfigSummary"></section>
+                <section class="detail-card evaluation-panel">
+                    <div class="evaluation-head"><div><h4 id="evaluationTitle"></h4><p id="evaluationSummaryText" class="muted"></p></div><div><span id="evaluationBadge" class="badge pending"></span><div id="evaluationScore" class="evaluation-score"></div></div></div>
+                    <p id="evaluationFeedback" class="muted"></p><ul id="rubricList" class="rubric-list"></ul>
+                </section>
+                <section class="detail-card"><h4 id="historyTitle"></h4><ul id="historyList" class="history-list"><li class="empty-note" id="emptyHistory"></li></ul></section>
+                <section class="detail-card"><h4 id="submissionCodeTitle"></h4><pre id="submissionCode" class="submission-code"></pre></section>
+                <section class="detail-card"><h4 id="submitAssignmentTitle"></h4><p class="muted" id="submitAssignmentHint"></p><div class="input-shell"><textarea id="assignmentSubmissionInput"></textarea></div><div class="submission-actions"><button class="secondary" id="openCurrentTeacherConfigBtn">前往教师配置页</button><button id="submitAssignmentBtn"></button></div></section>
+            </div>
+        </div>
+    </div>
+
+    <div class="auth-overlay" id="studentAuthOverlay">
+        <div class="glass auth-card">
+            <section class="auth-side">
+                <h3>学生账号登录</h3>
+                <p>现在每位学生都会拥有自己的账号和学习进度。登录后，作业状态、代码分析记录和仪表盘都会按你的个人账号独立保存。</p>
+                <p class="auth-note">默认测试学生账号：`student`，密码：`123`。如果你是第一次进入，也可以先注册一个新的学生账号；如果你是老师，请点击页面里的“教师入口”。</p>
+            </section>
+            <section class="auth-panel">
+                <div class="auth-tabs">
+                    <button class="auth-tab active" id="studentLoginTab" type="button">学生登录</button>
+                    <button class="auth-tab" id="studentRegisterTab" type="button">注册账号</button>
+                    <button class="auth-tab" id="teacherAuthTab" type="button">教师登录</button>
+                </div>
+                <form class="auth-form active" id="studentLoginForm">
+                    <div class="field"><label for="studentLoginUsername">学生账号</label><input id="studentLoginUsername" autocomplete="username" value="student"></div>
+                    <div class="field"><label for="studentLoginPassword">密码</label><input id="studentLoginPassword" type="password" autocomplete="current-password" value="123"></div>
+                    <div class="submission-actions"><button id="studentLoginBtn" type="submit">登录并进入学习页</button></div>
+                </form>
+                <form class="auth-form" id="studentRegisterForm">
+                    <div class="field"><label for="studentRegisterDisplayName">学生姓名</label><input id="studentRegisterDisplayName" placeholder="例如：张三"></div>
+                    <div class="field"><label for="studentRegisterUsername">学生账号</label><input id="studentRegisterUsername" autocomplete="username" placeholder="例如：zhangsan"></div>
+                    <div class="field"><label for="studentRegisterPassword">密码</label><input id="studentRegisterPassword" type="password" autocomplete="new-password"></div>
+                    <div class="submission-actions"><button id="studentRegisterBtn" type="submit">注册并进入学习页</button></div>
+                </form>
+                <div class="auth-error" id="studentAuthError"></div>
+            </section>
+        </div>
+    </div>
+    <script>
+        const I18N = {
+            welcome: "你好，我是你的 AI 编程老师。你可以直接提问知识点、贴出代码让我帮你分析，或者打开作业面板查看评测结果。",
+            chatPlaceholder: "比如：请解释一下 for 循环和 while 循环的区别，或者帮我分析这段代码为什么报错。",
+            sendBtn: "发送问题",
+            codeHint: "把你的代码贴在这里，我会把它当作一次代码分析请求发送给后端，返回讲解式反馈。",
+            codePlaceholder: "在这里粘贴 Python、JavaScript 或算法练习代码...",
+            submitCodeBtn: "提交代码分析",
+            modalTitle: "作业详情",
+            evaluationTitle: "当前评测结果",
+            evaluationEmpty: "提交作业后，这里会显示评分摘要、反馈和各项 rubric。",
+            historyTitle: "提交历史",
+            emptyHistory: "暂无提交记录。",
+            submissionCodeTitle: "选中提交的代码内容",
+            emptySubmission: "暂无提交内容。",
+            submitAssignmentTitle: "提交本次作业",
+            submitAssignmentHint: "这里会直接提交当前代码分析区中的内容，并触发这道作业的自动评测。",
+            submitAssignmentPlaceholder: "提交作业时默认会读取这里的内容。如果为空，会自动尝试使用上方代码分析区中的代码。",
+            submitAssignmentBtn: "提交作业",
+            loadingAssignments: "正在加载作业数据...",
+            emptyAssignments: "当前没有可展示的作业。",
+            loadingTeacherConfigs: "正在加载教师配置...",
+            emptyTeacherConfigs: "暂无教师评测配置。",
+            statusDone: "已完成",
+            statusPending: "待完成",
+            typePython: "Python",
+            typeJs: "JavaScript",
+            typeAlgo: "算法",
+            typeGeneral: "综合",
+            dueDate: "截止日期：",
+            assignmentType: "类型：",
+            detailHeader: "作业详情",
+            currentStatus: "当前状态：",
+            waiting: "等待提交",
+            passed: "已通过",
+            needImprove: "需改进",
+            score: "得分：",
+            notEvaluated: "待评测",
+            noEvalYet: "该提交尚未生成评测结果。",
+            loadDetailFailed: "加载作业详情失败，请稍后再试。",
+            chooseAssignment: "请先选择一项作业。",
+            enterSubmission: "请先填写要提交的作业内容。",
+            submitOk: "提交成功：",
+            submitFail: "作业提交失败，请稍后再试。",
+            enterCode: "请先输入代码内容。",
+            codeAnalyzeStudent: "我刚提交了一段代码，请帮我分析。",
+            chatNoReply: "暂时没有获取到回复。",
+            chatFail: "请求失败，请稍后再试。",
+            codeNoReply: "暂时没有获取到代码分析结果。",
+            codeFail: "代码分析失败，请稍后再试。",
+            teacherSummaryTitle: "当前教师评分设置",
+            teacherNoSummary: "这道题已经挂接教师评测配置，但当前页面只显示摘要。点击下方按钮可以打开完整配置。",
+            teacherPassThreshold: "通过线",
+            teacherDimensions: "评分维度",
+            teacherLlm: "AI复核",
+            teacherEnabled: "已启用",
+            teacherDisabled: "未启用",
+            teacherConfigSaved: "教师配置已保存。",
+            teacherConfigSaveFailed: "教师配置保存失败，请检查维度 JSON 或稍后重试。",
+            teacherConfigLoadFailed: "加载教师配置失败，请稍后再试。",
+            teacherConfigFormatFailed: "维度 JSON 格式不合法。",
+            teacherOpenBtn: "打开评分配置",
+            teacherRefreshBtn: "刷新配置"
+        };
+
+        const STORAGE_KEYS = { sessionId: "ai_teacher_session_id" };
+        const chatMessages = document.getElementById("chatMessages");
+        const chatInput = document.getElementById("chatInput");
+        const sendBtn = document.getElementById("sendBtn");
+        const codeEditor = document.getElementById("codeEditor");
+        const submitCodeBtn = document.getElementById("submitCodeBtn");
+        const assignmentModal = document.getElementById("assignmentModal");
+        const closeModalBtn = document.getElementById("closeModalBtn");
+        const submitAssignmentBtn = document.getElementById("submitAssignmentBtn");
+        const assignmentSubmissionInput = document.getElementById("assignmentSubmissionInput");
+        const openCurrentTeacherConfigBtn = document.getElementById("openCurrentTeacherConfigBtn");
+        const studentIdentityChip = document.getElementById("studentIdentityChip");
+        const teacherEntryBtn = document.getElementById("teacherEntryBtn");
+        const logoutBtn = document.getElementById("logoutBtn");
+        const studentAuthOverlay = document.getElementById("studentAuthOverlay");
+        const studentLoginTab = document.getElementById("studentLoginTab");
+        const studentRegisterTab = document.getElementById("studentRegisterTab");
+        const teacherAuthTab = document.getElementById("teacherAuthTab");
+        const studentLoginForm = document.getElementById("studentLoginForm");
+        const studentRegisterForm = document.getElementById("studentRegisterForm");
+        const studentLoginUsername = document.getElementById("studentLoginUsername");
+        const studentLoginPassword = document.getElementById("studentLoginPassword");
+        const studentRegisterDisplayName = document.getElementById("studentRegisterDisplayName");
+        const studentRegisterUsername = document.getElementById("studentRegisterUsername");
+        const studentRegisterPassword = document.getElementById("studentRegisterPassword");
+        const studentAuthError = document.getElementById("studentAuthError");
+
+        const sessionId = getOrCreateId(STORAGE_KEYS.sessionId, "sess");
+        let currentAssignment = null;
+        let currentAssignmentHistory = [];
+        let currentStudent = null;
+
+        function t(key) { return I18N[key] || key; }
+        function byId(id) { return document.getElementById(id); }
+        function getOrCreateId(key, prefix) {
+            let value = localStorage.getItem(key);
+            if (!value) {
+                value = `${prefix}_${Math.random().toString(16).slice(2)}_${Date.now()}`;
+                localStorage.setItem(key, value);
+            }
+            return value;
+        }
+        function escapeHtml(value) {
+            return String(value ?? "")
+                .replaceAll("&", "&amp;")
+                .replaceAll("<", "&lt;")
+                .replaceAll(">", "&gt;")
+                .replaceAll('"', "&quot;")
+                .replaceAll("'", "&#39;");
+        }
+        function addMessage(content, role, options = {}) {
+            const div = document.createElement("div");
+            div.className = `message ${role}`;
+            const contentDiv = document.createElement("div");
+            contentDiv.className = "message-content";
+            contentDiv.textContent = content;
+            div.appendChild(contentDiv);
+
+            if (role === "teacher" && Array.isArray(options.followups) && options.followups.length) {
+                const followupList = document.createElement("div");
+                followupList.className = "followup-list";
+                options.followups.slice(0, 2).forEach((question) => {
+                    const btn = document.createElement("button");
+                    btn.type = "button";
+                    btn.className = "followup-btn";
+                    btn.textContent = question;
+                    btn.addEventListener("click", () => {
+                        chatInput.value = question;
+                        sendChat(question);
+                    });
+                    followupList.appendChild(btn);
+                });
+                div.appendChild(followupList);
+            }
+            chatMessages.appendChild(div);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+        function buildFollowupSuggestions(studentMessage, aiReply, mode = "chat") {
+            const source = `${studentMessage || ""}\n${aiReply || ""}`.toLowerCase();
+            if (mode === "code") {
+                if (source.includes("报错") || source.includes("错误") || source.includes("exception")) {
+                    return [
+                        "你能帮我定位一下最可能出错的那一行吗？",
+                        "如果我想一步步修复这个错误，应该先改哪里？"
+                    ];
+                }
+                if (source.includes("复杂度") || source.includes("效率") || source.includes("优化")) {
+                    return [
+                        "这段代码的时间复杂度大概是多少？",
+                        "如果继续优化，最值得先改哪一部分？"
+                    ];
+                }
+                return [
+                    "如果按你的建议修改，下一版代码应该重点改哪里？",
+                    "你能再帮我检查一下有没有边界情况没处理吗？"
+                ];
+            }
+            if (source.includes("循环") || source.includes("for") || source.includes("while")) {
+                return [
+                    "那我应该怎么判断什么时候用 for，什么时候用 while？",
+                    "你能给我出一道和循环相关的小练习吗？"
+                ];
+            }
+            if (source.includes("函数") || source.includes("def") || source.includes("function")) {
+                return [
+                    "你能再用一个简单例子解释这个函数概念吗？",
+                    "如果我自己写这个函数，最容易犯什么错？"
+                ];
+            }
+            if (source.includes("作业") || source.includes("评测") || source.includes("提交")) {
+                return [
+                    "如果我要拿更高分，接下来最值得补哪一项？",
+                    "你能根据这道题再给我两个练习方向吗？"
+                ];
+            }
+            return [
+                "你能把刚才的重点再用更简单的话说一遍吗？",
+                "如果我下一步继续学这个主题，最适合先做什么？"
+            ];
+        }
+        async function fetchFollowupSuggestions(studentMessage, aiReply, mode = "chat") {
+            const payload = {
+                student_message: studentMessage || "",
+                assistant_message: aiReply || "",
+                mode,
+                assignment_title: currentAssignment?.title || "",
+                assignment_key: currentAssignment?.assignment_key || "",
+                language: currentAssignment?.language || "",
+                recent_evaluation: currentAssignmentHistory?.[0]?.evaluation || {}
+            };
+            try {
+                const res = await fetch("/api/chat/followups", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (data && data.success && Array.isArray(data.suggestions) && data.suggestions.length) {
+                    return data.suggestions.slice(0, 2);
+                }
+            } catch (error) {
+                console.error("fetchFollowupSuggestions failed", error);
+            }
+            return buildFollowupSuggestions(studentMessage, aiReply, mode);
+        }
+        function getStatusLabel(status) { return status === "completed" ? t("statusDone") : t("statusPending"); }
+        function getStatusClass(status) { return status === "completed" ? "completed" : "pending"; }
+        function getLanguageLabel(language) {
+            if (language === "python") return t("typePython");
+            if (language === "javascript") return t("typeJs");
+            if (language === "general") return t("typeAlgo");
+            return t("typeGeneral");
+        }
+        function setStudentIdentity(sessionData) {
+            currentStudent = sessionData && sessionData.authenticated ? sessionData : null;
+            studentIdentityChip.textContent = currentStudent
+                ? `当前学生：${currentStudent.display_name || currentStudent.username}`
+                : "未登录学生账号";
+            logoutBtn.style.display = currentStudent ? "inline-flex" : "none";
+        }
+        function showStudentAuth(mode = "login", message = "") {
+            studentAuthOverlay.classList.add("open");
+            const loginMode = mode !== "register";
+            studentLoginTab.classList.toggle("active", loginMode);
+            studentRegisterTab.classList.toggle("active", !loginMode);
+            studentLoginForm.classList.toggle("active", loginMode);
+            studentRegisterForm.classList.toggle("active", !loginMode);
+            if (message) {
+                studentAuthError.textContent = message;
+                studentAuthError.classList.add("show");
+            } else {
+                studentAuthError.textContent = "";
+                studentAuthError.classList.remove("show");
+            }
+        }
+        function hideStudentAuth() {
+            studentAuthOverlay.classList.remove("open");
+            studentAuthError.textContent = "";
+            studentAuthError.classList.remove("show");
+        }
+        function openTeacherPage() {
+            const assignmentKey = currentAssignment?.assignment_key;
+            const target = assignmentKey ? `/teacher?assignment_key=${encodeURIComponent(assignmentKey)}` : "/teacher";
+            window.location.href = target;
+        }
+        function initStaticText() {
+            byId("welcomeMessage").textContent = t("welcome");
+            chatInput.placeholder = t("chatPlaceholder");
+            sendBtn.textContent = t("sendBtn");
+            byId("codeEditorHint").textContent = t("codeHint");
+            codeEditor.placeholder = t("codePlaceholder");
+            submitCodeBtn.textContent = t("submitCodeBtn");
+            byId("modalTitle").textContent = t("modalTitle");
+            byId("evaluationTitle").textContent = t("evaluationTitle");
+            byId("evaluationSummaryText").textContent = t("evaluationEmpty");
+            byId("evaluationBadge").textContent = t("waiting");
+            byId("historyTitle").textContent = t("historyTitle");
+            byId("emptyHistory").textContent = t("emptyHistory");
+            byId("submissionCodeTitle").textContent = t("submissionCodeTitle");
+            byId("submissionCode").textContent = t("emptySubmission");
+            byId("submitAssignmentTitle").textContent = t("submitAssignmentTitle");
+            byId("submitAssignmentHint").textContent = t("submitAssignmentHint");
+            assignmentSubmissionInput.placeholder = t("submitAssignmentPlaceholder");
+            submitAssignmentBtn.textContent = t("submitAssignmentBtn");
+            openCurrentTeacherConfigBtn.textContent = "前往教师配置页";
+            byId("assignmentList").innerHTML = `<li class="empty-note">${t("loadingAssignments")}</li>`;
+            byId("assignmentConfigSummary").innerHTML = `<h4>${t("teacherSummaryTitle")}</h4><p class="muted">教师评分配置已迁移到独立教师页面。学生页只展示摘要信息和跳转入口。</p>`;
+        }
+
+        async function restoreStudentSession() {
+            try {
+                const res = await fetch("/api/auth/session");
+                const data = await res.json();
+                const payload = data?.session || {};
+                if (payload.authenticated && payload.role === "student") {
+                    setStudentIdentity(payload);
+                    hideStudentAuth();
+                    return true;
+                }
+            } catch (error) {
+                console.error("restoreStudentSession failed", error);
+            }
+            setStudentIdentity(null);
+            showStudentAuth("login");
+            return false;
+        }
+
+        async function loadDashboard() {
+            try {
+                const res = await fetch("/api/dashboard");
+                if (res.status === 401) {
+                    setStudentIdentity(null);
+                    showStudentAuth("login", "请先登录学生账号。");
+                    return;
+                }
+                const data = await res.json();
+                if (!data || !data.success) return;
+                const dash = data.dashboard || {};
+                byId("dashProgress").textContent = `${Math.round(dash.learning_progress || 0)}%`;
+                byId("dashAnalyses").textContent = `${dash.code_analyses || 0}`;
+                byId("dashPending").textContent = `${dash.pending_assignments || 0}`;
+                if (data.student) {
+                    setStudentIdentity({
+                        authenticated: true,
+                        role: "student",
+                        username: data.student.username,
+                        display_name: data.student.display_name,
+                        student_id: data.student.student_id || "",
+                    });
+                }
+            } catch (error) { console.error("loadDashboard failed", error); }
+        }
+
+        function renderAssignmentList(assignments) {
+            const assignmentList = byId("assignmentList");
+            if (!assignments || assignments.length === 0) {
+                assignmentList.innerHTML = `<li class="empty-note">${t("emptyAssignments")}</li>`;
+                return;
+            }
+            assignmentList.innerHTML = assignments.map((assignment) => `
+                <li class="item-card" data-assignment-id="${escapeHtml(assignment.assignment_id)}">
+                    <div class="item-head"><h4>${escapeHtml(assignment.title)}</h4><span class="badge ${getStatusClass(assignment.status)}">${getStatusLabel(assignment.status)}</span></div>
+                    <div class="meta">${t("assignmentType")}${escapeHtml(getLanguageLabel(assignment.language))}</div>
+                    <div class="meta">${t("dueDate")}${escapeHtml(assignment.due_date || "--")}</div>
+                    <div class="meta">${escapeHtml(assignment.description || "")}</div>
+                </li>`).join("");
+            assignmentList.querySelectorAll("[data-assignment-id]").forEach((item) => {
+                item.addEventListener("click", () => openAssignment(item.dataset.assignmentId));
+            });
+        }
+
+        async function loadAssignments() {
+            try {
+                const res = await fetch("/api/assignments");
+                if (res.status === 401) return;
+                const data = await res.json();
+                if (!data || !data.success) return;
+                renderAssignmentList(data.assignments || []);
+            } catch (error) { console.error("loadAssignments failed", error); }
+        }
+
+        function renderAssignmentDetail(assignment) {
+            const modalContent = byId("modalContent");
+            const sections = assignment.detail_sections || [];
+            const summaryHtml = assignment.evaluation_config_summary ? `
+                <h4>${t("teacherSummaryTitle")}</h4>
+                <div class="teacher-meta">
+                    <span>${t("teacherPassThreshold")}: ${escapeHtml(assignment.evaluation_config_summary.pass_threshold)}</span>
+                    <span>${t("teacherDimensions")}: ${escapeHtml(assignment.evaluation_config_summary.dimension_count)}</span>
+                    <span>${t("teacherLlm")}: ${assignment.evaluation_config_summary.llm_review_enabled ? t("teacherEnabled") : t("teacherDisabled")}</span>
+                </div>
+                <div class="teacher-actions"><span class="muted">完整评分规则请在教师页面查看和维护。</span><button class="secondary" type="button" id="openTeacherFromSummaryBtn">前往教师配置页</button></div>`
+                : `<h4>${t("teacherSummaryTitle")}</h4><p class="muted">完整教师配置请在独立教师页面查看。</p>`;
+            byId("assignmentConfigSummary").innerHTML = summaryHtml;
+            modalContent.innerHTML = `<h4>${escapeHtml(assignment.title || t("detailHeader"))}</h4><p class="muted">${t("dueDate")}${escapeHtml(assignment.due_date || "--")} · ${t("currentStatus")}${escapeHtml(getStatusLabel(assignment.status))}</p>${sections.map((section) => section.type === "list" ? `<h4>${escapeHtml(section.title)}</h4><ul>${(section.items || []).map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>` : `<h4>${escapeHtml(section.title)}</h4><p>${escapeHtml(section.content || "")}</p>`).join("")}`;
+            const summaryButton = byId("openTeacherFromSummaryBtn");
+            if (summaryButton) summaryButton.addEventListener("click", openTeacherPage);
+        }
+
+        function renderEvaluation(evaluation) {
+            const badge = byId("evaluationBadge");
+            const score = byId("evaluationScore");
+            const summary = byId("evaluationSummaryText");
+            const feedback = byId("evaluationFeedback");
+            const rubricList = byId("rubricList");
+            if (!evaluation) {
+                badge.className = "badge pending";
+                badge.textContent = t("waiting");
+                score.textContent = "";
+                summary.textContent = t("evaluationEmpty");
+                feedback.textContent = "";
+                rubricList.innerHTML = "";
+                return;
+            }
+            badge.className = `badge ${evaluation.passed ? "pass" : "fail"}`;
+            badge.textContent = evaluation.passed ? t("passed") : t("needImprove");
+            score.textContent = `${t("score")}${evaluation.score}/${evaluation.max_score}`;
+            summary.textContent = evaluation.summary || "";
+            feedback.textContent = evaluation.feedback || "";
+            rubricList.innerHTML = (evaluation.rubric || []).map((item) => `<li class="rubric-item"><div class="rubric-head"><strong>${escapeHtml(item.name)}</strong><span>${escapeHtml(item.score)}/${escapeHtml(item.max_score)}</span></div><div class="rubric-comment">${escapeHtml(item.comment || "")}</div></li>`).join("");
+        }
+
+        function renderSubmissionContent(content) { byId("submissionCode").textContent = content && content.trim() ? content : t("emptySubmission"); }
+        function renderAssignmentHistory(history) {
+            currentAssignmentHistory = history || [];
+            const historyList = byId("historyList");
+            if (!history || history.length === 0) {
+                historyList.innerHTML = `<li class="empty-note">${t("emptyHistory")}</li>`;
+                return;
+            }
+            historyList.innerHTML = history.map((item, index) => `<li class="history-item ${index === 0 ? "active" : ""}" data-submission-id="${escapeHtml(item.submission_id)}"><div class="item-head"><strong>${escapeHtml(item.submitted_at || "--")}</strong><span>${item.evaluation ? `${escapeHtml(item.evaluation.score)}/${escapeHtml(item.evaluation.max_score)}` : t("notEvaluated")}</span></div><div class="summary-text">${item.evaluation ? escapeHtml(item.evaluation.summary || "") : t("noEvalYet")}</div></li>`).join("");
+            historyList.querySelectorAll("[data-submission-id]").forEach((item) => item.addEventListener("click", () => selectHistoryItem(item.dataset.submissionId)));
+        }
+        function selectHistoryItem(submissionId) {
+            const target = currentAssignmentHistory.find((item) => item.submission_id === submissionId);
+            if (!target) return;
+            document.querySelectorAll("#historyList .history-item").forEach((item) => item.classList.remove("active"));
+            const activeItem = document.querySelector(`#historyList [data-submission-id="${submissionId}"]`);
+            if (activeItem) activeItem.classList.add("active");
+            renderEvaluation(target.evaluation || null);
+            renderSubmissionContent(target.submission_content || "");
+        }
+        async function loadAssignmentHistory(assignmentId) {
+            try {
+                const res = await fetch(`/api/assignments/history?assignment_id=${encodeURIComponent(assignmentId)}`);
+                if (res.status === 401) {
+                    setStudentIdentity(null);
+                    showStudentAuth("login", "请先登录学生账号。");
+                    return;
+                }
+                const data = await res.json();
+                if (!data || !data.success) return;
+                renderAssignmentHistory(data.history || []);
+                if (data.history && data.history.length > 0) selectHistoryItem(data.history[0].submission_id);
+                else { renderEvaluation(null); renderSubmissionContent(""); }
+            } catch (error) {
+                console.error("loadAssignmentHistory failed", error);
+                renderAssignmentHistory([]); renderEvaluation(null); renderSubmissionContent("");
+            }
+        }
+        async function openAssignment(assignmentId) {
+            try {
+                const res = await fetch(`/api/assignments/detail?assignment_id=${encodeURIComponent(assignmentId)}`);
+                if (res.status === 401) {
+                    setStudentIdentity(null);
+                    showStudentAuth("login", "请先登录学生账号。");
+                    return;
+                }
+                const data = await res.json();
+                if (!data || !data.success) throw new Error(data?.message || t("loadDetailFailed"));
+                currentAssignment = data.assignment || null;
+                byId("modalTitle").textContent = currentAssignment?.title || t("modalTitle");
+                renderAssignmentDetail(currentAssignment || {});
+                renderEvaluation(null);
+                renderSubmissionContent("");
+                renderAssignmentHistory([]);
+                assignmentSubmissionInput.value = codeEditor.value.trim();
+                await loadAssignmentHistory(assignmentId);
+                assignmentModal.classList.add("open");
+            } catch (error) { console.error("openAssignment failed", error); alert(t("loadDetailFailed")); }
+        }
+        function closeAssignmentModal() { assignmentModal.classList.remove("open"); currentAssignment = null; currentAssignmentHistory = []; }
+
+        async function handleStudentLogin(event) {
+            event.preventDefault();
+            studentAuthError.classList.remove("show");
+            try {
+                const res = await fetch("/api/auth/student/login", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        username: studentLoginUsername.value.trim(),
+                        password: studentLoginPassword.value
+                    })
+                });
+                const data = await res.json();
+                if (!data?.success) throw new Error(data?.message || "登录失败。");
+                await restoreStudentSession();
+                await Promise.all([loadDashboard(), loadAssignments()]);
+            } catch (error) {
+                showStudentAuth("login", error.message || "登录失败。");
+            }
+        }
+        async function handleStudentRegister(event) {
+            event.preventDefault();
+            studentAuthError.classList.remove("show");
+            try {
+                const res = await fetch("/api/auth/student/register", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        display_name: studentRegisterDisplayName.value.trim(),
+                        username: studentRegisterUsername.value.trim(),
+                        password: studentRegisterPassword.value
+                    })
+                });
+                const data = await res.json();
+                if (!data?.success) throw new Error(data?.message || "注册失败。");
+                await restoreStudentSession();
+                await Promise.all([loadDashboard(), loadAssignments()]);
+            } catch (error) {
+                showStudentAuth("register", error.message || "注册失败。");
+            }
+        }
+        async function handleStudentLogout() {
+            try {
+                await fetch("/api/auth/logout", { method: "POST" });
+            } catch (error) {
+                console.error("handleStudentLogout failed", error);
+            }
+            setStudentIdentity(null);
+            chatMessages.innerHTML = `<div class="message teacher" id="welcomeMessage">${t("welcome")}</div>`;
+            byId("assignmentList").innerHTML = `<li class="empty-note">${t("loadingAssignments")}</li>`;
+            byId("dashProgress").textContent = "--%";
+            byId("dashAnalyses").textContent = "--";
+            byId("dashPending").textContent = "--";
+            showStudentAuth("login");
+        }
+
+        async function sendChat(prefilledMessage = "") {
+            const isEventObject = prefilledMessage && typeof prefilledMessage === "object" && typeof prefilledMessage.preventDefault === "function";
+            const normalizedPrefill = isEventObject ? "" : prefilledMessage;
+            const message = String(normalizedPrefill || chatInput.value || "").trim();
+            if (!message) return;
+            addMessage(message, "student");
+            chatInput.value = "";
+            sendBtn.disabled = true;
+            try {
+                const res = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ session_id: sessionId, message, is_code: false }) });
+                if (res.status === 401) {
+                    setStudentIdentity(null);
+                    showStudentAuth("login", "请先登录学生账号。");
+                    return;
+                }
+                const data = await res.json();
+                const reply = data.response || t("chatNoReply");
+                const followups = await fetchFollowupSuggestions(message, reply, "chat");
+                addMessage(reply, "teacher", {
+                    followups
+                });
+                await loadDashboard();
+            } catch (error) { console.error("sendChat failed", error); addMessage(t("chatFail"), "teacher"); }
+            finally { sendBtn.disabled = false; }
+        }
+        async function submitCodeAnalysis() {
+            const code = codeEditor.value.trim();
+            if (!code) { alert(t("enterCode")); return; }
+            submitCodeBtn.disabled = true;
+            addMessage(t("codeAnalyzeStudent"), "student");
+            try {
+                const res = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ session_id: sessionId, message: code, is_code: true }) });
+                if (res.status === 401) {
+                    setStudentIdentity(null);
+                    showStudentAuth("login", "请先登录学生账号。");
+                    return;
+                }
+                const data = await res.json();
+                const reply = data.response || t("codeNoReply");
+                const followups = await fetchFollowupSuggestions(code, reply, "code");
+                addMessage(reply, "teacher", {
+                    followups
+                });
+                await loadDashboard();
+            } catch (error) { console.error("submitCodeAnalysis failed", error); addMessage(t("codeFail"), "teacher"); }
+            finally { submitCodeBtn.disabled = false; }
+        }
+        async function submitAssignment() {
+            if (!currentAssignment?.assignment_id) { alert(t("chooseAssignment")); return; }
+            const submissionContent = assignmentSubmissionInput.value.trim() || codeEditor.value.trim();
+            if (!submissionContent) { alert(t("enterSubmission")); return; }
+            submitAssignmentBtn.disabled = true;
+            try {
+                const res = await fetch("/api/assignments/submit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ assignment_id: currentAssignment.assignment_id, title: currentAssignment.title, submission_content: submissionContent }) });
+                if (res.status === 401) {
+                    setStudentIdentity(null);
+                    showStudentAuth("login", "请先登录学生账号。");
+                    return;
+                }
+                const data = await res.json();
+                if (!data || !data.success) throw new Error(data?.message || t("submitFail"));
+                renderEvaluation(data.evaluation || null);
+                renderSubmissionContent(submissionContent);
+                assignmentSubmissionInput.value = submissionContent;
+                await Promise.all([loadAssignmentHistory(currentAssignment.assignment_id), loadAssignments(), loadDashboard()]);
+                alert(`${t("submitOk")}${data.evaluation ? `${data.evaluation.score}/${data.evaluation.max_score}` : "OK"}`);
+            } catch (error) { console.error("submitAssignment failed", error); alert(t("submitFail")); }
+            finally { submitAssignmentBtn.disabled = false; }
+        }
+
+        initStaticText();
+        sendBtn.addEventListener("click", () => sendChat());
+        chatInput.addEventListener("keydown", (event) => { if ((event.ctrlKey || event.metaKey) && event.key === "Enter") sendChat(); });
+        submitCodeBtn.addEventListener("click", submitCodeAnalysis);
+        closeModalBtn.addEventListener("click", closeAssignmentModal);
+        submitAssignmentBtn.addEventListener("click", submitAssignment);
+        assignmentModal.addEventListener("click", (event) => { if (event.target === assignmentModal) closeAssignmentModal(); });
+        teacherEntryBtn.addEventListener("click", openTeacherPage);
+        openCurrentTeacherConfigBtn.addEventListener("click", openTeacherPage);
+        logoutBtn.addEventListener("click", handleStudentLogout);
+        studentLoginTab.addEventListener("click", () => showStudentAuth("login"));
+        studentRegisterTab.addEventListener("click", () => showStudentAuth("register"));
+        teacherAuthTab.addEventListener("click", openTeacherPage);
+        studentLoginForm.addEventListener("submit", handleStudentLogin);
+        studentRegisterForm.addEventListener("submit", handleStudentRegister);
+        window.addEventListener("DOMContentLoaded", async () => {
+            const authenticated = await restoreStudentSession();
+            if (authenticated) {
+                await Promise.all([loadDashboard(), loadAssignments()]);
+            }
+        });
+    </script>
+</body>
+</html>
